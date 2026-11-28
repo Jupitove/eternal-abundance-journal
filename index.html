@@ -1,0 +1,1591 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111522">
+<meta name="description" content="Eternal Abundance Journal — personal trading journal with secure cloud sync.">
+<link rel="manifest" href="manifest.json">
+<title>Eternal Abundance Journal</title>
+<style>
+:root{
+ --bg:#101522;--panel:#191f30;--panel2:#222b40;
+ --text:#f1f3fa;--muted:#9ba8bf;--border:#344057;
+ --accent:#9a83ff;--green:#39c994;--red:#f16e7c;
+ --input:#111827;
+}
+body.light{
+ --bg:#f2f4f8;--panel:#fff;--panel2:#e9edf4;
+ --text:#202638;--muted:#687286;--border:#d9dfeb;
+ --accent:#7054db;--green:#16895e;--red:#d8495a;
+ --input:#f7f8fb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:.2s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:bold;font-size:17px}
+.actions{display:flex;align-items:center;gap:8px}
+.btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:10px 13px;border-radius:9px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.danger{background:#7d2937;border-color:#a43b4c;color:white}
+main{max-width:1250px;margin:auto;padding:22px}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:15px;margin:0 0 10px}
+.small{font-size:12px;color:var(--muted)}
+.cloud-panel{margin:12px 0 16px}.cloud-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cloud-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cloud-status{font-size:12px;color:var(--muted);margin-top:8px}.cloud-user{overflow-wrap:anywhere}#cloudStatusBadge.connected{color:var(--green);font-weight:bold}#cloudStatusBadge.disconnected{color:var(--muted)}.drawer-content .cloud-panel{padding:12px}.drawer-content .cloud-panel h2{font-size:16px}@media(max-width:600px){.cloud-grid{grid-template-columns:1fr}}
+.muted{color:var(--muted)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.panel,.metric,.account-card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:15px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.metric .value{font-size:23px;font-weight:bold;margin-top:9px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+select,input,textarea{width:100%;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:11px}
+textarea{min-height:85px;resize:vertical}
+.categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.account-card{margin-top:9px;padding:12px;cursor:pointer;transition:.15s}
+.account-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.account-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:7px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.day-label{text-align:center;color:var(--muted);font-size:12px;padding:7px 0}
+.day{min-height:62px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px;text-align:left}
+.day.profit{border-bottom:3px solid var(--green)}
+.day.loss{border-bottom:3px solid var(--red)}
+.day.selected{outline:2px solid var(--accent)}
+.day .amount{font-size:10px;margin-top:7px;overflow-wrap:anywhere}
+.section{margin-top:22px}
+.trade-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;border-radius:7px;transition:background .15s}
+.trade-row:hover{background:var(--panel2)}
+.trade-row:focus{outline:2px solid var(--accent)}
+.trade-row strong:last-child{white-space:nowrap}
+.trade-account-group{margin:13px 0;padding:12px;background:var(--panel2);border-radius:10px}
+.trade-account-group h3{margin-bottom:4px}
+.drawer,.modal{display:none;position:fixed;inset:0;z-index:10;background:#000a;overflow:hidden}
+.drawer.open{display:flex;align-items:stretch}
+.modal.open{display:block;overflow:auto}
+.drawer-content{background:var(--panel);color:var(--text);width:min(320px,85vw);height:100%;max-height:100%;min-height:0;box-sizing:border-box;padding:20px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;flex:0 0 min(320px,85vw);position:relative;isolation:isolate;}
+.drawer-content::-webkit-scrollbar{width:6px}
+.drawer-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px}
+.drawer-content .section{position:relative}
+.drawer-content .privacy-settings{padding-bottom:28px}
+.drawer-content button{width:100%;margin:7px 0;text-align:left}
+.modal{z-index:20;padding:15px}
+.modal-box{max-width:760px;margin:25px auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.full{grid-column:1/-1}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border-radius:9px;padding:12px}
+.stat .value{font-weight:bold;font-size:19px;margin-top:7px}
+.chart{width:100%;height:190px;display:block;background:var(--panel2);border-radius:10px}
+.bar-row{display:grid;grid-template-columns:90px 1fr 80px;gap:9px;align-items:center;margin:12px 0;font-size:12px}
+.bar-track{height:9px;background:var(--border);border-radius:10px;overflow:hidden}
+.bar-fill{height:100%;background:var(--green);border-radius:10px}
+.back{margin-bottom:15px}
+.archived-card{opacity:.95;border-style:dashed}
+.archived-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}
+.empty-state{padding:25px 15px;text-align:center;background:var(--panel2);border:1px dashed var(--border);border-radius:10px;margin-top:15px}
+.detail-hero{background:var(--panel2);border-radius:12px;padding:18px;margin-bottom:16px}
+.detail-hero .symbol{font-size:21px;font-weight:bold}
+.detail-hero .pnl{font-size:27px;font-weight:bold;margin-top:8px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.detail-item{background:var(--panel2);border-radius:9px;padding:12px;min-width:0}
+.detail-item .label{font-size:11px;color:var(--muted);margin-bottom:7px}
+.detail-item .value{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.detail-section{margin-top:18px}
+.detail-section h3{margin-bottom:9px}
+.detail-notes{background:var(--panel2);border-radius:9px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;min-height:42px}
+.detail-direction{display:inline-block;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:bold;margin-top:8px;background:var(--border)}
+
+/* Fully custom date and time picker */
+#dateTimePickerModal{z-index:30}
+.date-picker-box{
+ max-width:430px;
+ margin:5vh auto;
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:18px;
+}
+.date-picker-box .toolbar{margin-bottom:15px}
+.picker-month{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ margin:12px 0;
+}
+.picker-month strong{font-size:16px}
+.picker-calendar{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:5px;
+}
+.picker-weekday{
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+ padding:7px 0;
+}
+.picker-day{
+ min-width:0;
+ aspect-ratio:1;
+ padding:0;
+ border:1px solid var(--border);
+ border-radius:8px;
+ background:var(--panel2);
+ color:var(--text);
+ font-size:13px;
+}
+.picker-day:active{transform:scale(.96)}
+.picker-day.selected{
+ background:var(--accent);
+ border-color:var(--accent);
+ color:white;
+ font-weight:bold;
+}
+.picker-day.today:not(.selected){border-color:var(--accent)}
+.picker-day.empty{
+ visibility:hidden;
+}
+.picker-time{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:9px;
+ margin-top:8px;
+}
+.picker-time select{
+ text-align:center;
+}
+.date-picker-actions{
+ display:flex;
+ gap:9px;
+ justify-content:flex-end;
+ flex-wrap:wrap;
+ margin-top:20px;
+}
+.date-display{
+ width:100%;
+ text-align:left;
+ background:var(--input);
+ color:var(--text);
+ border:1px solid var(--border);
+ border-radius:8px;
+ padding:11px;
+}
+.date-display:hover{border-color:var(--accent)}
+@media(max-width:750px){
+ main{padding:14px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .categories{grid-template-columns:1fr}
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .day{min-height:53px;padding:4px}
+ .day .amount{font-size:9px}
+ header{padding:12px}
+ .brand{font-size:14px}
+}
+@media(max-width:430px){
+ .form-grid,.detail-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .modal{padding:8px}
+ .modal-box{margin:12px auto;padding:15px}
+ .date-picker-box{margin:5vh auto;padding:14px}
+ .picker-calendar{gap:3px}
+ .picker-day{font-size:12px;border-radius:6px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="actions">
+  <button class="btn" onclick="toggleMenu()">☰</button>
+  <div class="brand">Eternal Abundance Journal</div>
+ </div>
+ <div class="actions">
+  <button class="btn primary" onclick="openTrade()">＋ Add Trade</button>
+ </div>
+</header>
+
+<main>
+ <section id="homePage">
+  <div class="toolbar">
+   <div><h2>Dashboard</h2><div class="small">Your overall trading performance</div></div>
+   <div style="width:190px">
+    <select id="accountFilter" onchange="renderHome()">
+     <option value="all">All Accounts</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="metrics">
+   <div class="metric"><div class="muted">Overall Net P&L</div><div class="value" id="overallNet">$0.00</div></div>
+   <div class="metric"><div class="muted">Win Rate</div><div class="value" id="overallWin">0%</div></div>
+   <div class="metric"><div class="muted">Total Trades</div><div class="value" id="overallCount">0</div></div>
+   <div class="metric"><div class="muted">Profit Factor</div><div class="value" id="overallPF">—</div></div>
+  </div>
+
+  <section class="panel">
+   <div class="toolbar">
+    <div><h2>Trading Calendar</h2><div class="small">Green: profit · Red: loss · Gray: no trades</div></div>
+    <div class="actions">
+     <button class="btn" onclick="changeMonth(-1)">‹</button>
+     <strong id="monthLabel"></strong>
+     <button class="btn" onclick="changeMonth(1)">›</button>
+    </div>
+   </div>
+   <div class="calendar-grid" id="calendar"></div>
+   <div id="dayDetails" class="section small muted">Select a date to view trades.</div>
+  </section>
+
+  <section class="section">
+   <h2>Trading Accounts</h2>
+   <div class="categories" id="categories"></div>
+  </section>
+
+  <section class="section panel">
+   <h2>Recent Trades</h2>
+   <div id="recentTrades" class="small muted">No trades recorded yet.</div>
+  </section>
+ </section>
+
+ <section id="archivedPage" style="display:none">
+  <button class="btn back" onclick="showHome()">← Back to Dashboard</button>
+  <div class="toolbar">
+   <div><h2>Archived Accounts</h2><div class="small">Your archived accounts and their preserved trading history.</div></div>
+   <div class="small" id="archivedCount"></div>
+  </div>
+  <div id="archivedAccountsList"></div>
+ </section>
+
+ <section id="accountPage" style="display:none">
+  <button class="btn back" onclick="showHome()">← Back to Dashboard</button>
+  <div class="toolbar">
+   <div><h2 id="accountTitle">Account Details</h2><div class="small" id="accountSubtitle"></div></div>
+   <div class="actions">
+    <button class="btn" id="editAccountButton" onclick="editAccount()">✎ Edit Account</button>
+    <button class="btn danger" id="archiveAccountButton" onclick="archiveAccount()">Archive Account</button>
+    <button class="btn primary" id="restoreAccountButton" onclick="restoreAccount()" style="display:none">Restore Account</button>
+   </div>
+  </div>
+
+  <div class="metrics">
+   <div class="metric"><div class="muted">Current Equity</div><div class="value" id="aEquity">$0</div></div>
+   <div class="metric"><div class="muted">Net Profit</div><div class="value" id="aNet">$0</div></div>
+   <div class="metric"><div class="muted">Win Rate</div><div class="value" id="aWin">0%</div></div>
+   <div class="metric"><div class="muted">Total Trades</div><div class="value" id="aCount">0</div></div>
+  </div>
+
+  <div class="stat-grid">
+   <div class="stat"><div class="small">Starting Balance</div><div class="value" id="aStarting">$0</div></div>
+   <div class="stat"><div class="small">Return</div><div class="value" id="aReturn">0%</div></div>
+   <div class="stat"><div class="small">Profit Factor</div><div class="value" id="aPF">—</div></div>
+   <div class="stat"><div class="small">Average R</div><div class="value" id="aR">—</div></div>
+   <div class="stat"><div class="small">Gross Profit</div><div class="value" id="aGrossWin">$0</div></div>
+   <div class="stat"><div class="small">Gross Loss</div><div class="value" id="aGrossLoss">$0</div></div>
+   <div class="stat"><div class="small">Total Fees</div><div class="value" id="aFees">$0</div></div>
+   <div class="stat"><div class="small">Maximum Drawdown</div><div class="value" id="aDD">0%</div></div>
+  </div>
+
+  <section class="section panel">
+   <h2>Equity Curve</h2>
+   <canvas id="equityChart" class="chart"></canvas>
+   <div class="small">Illustrates starting balance and recorded trade results in date order.</div>
+  </section>
+
+  <section class="section panel">
+   <h2>Monthly Performance</h2>
+   <div id="monthlyStats" class="small muted">No monthly data yet.</div>
+  </section>
+
+  <div class="section" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:13px">
+   <section class="panel"><h2>Session Performance</h2><div id="sessionStats"></div></section>
+   <section class="panel"><h2>Instrument Performance</h2><div id="instrumentStats"></div></section>
+  </div>
+
+  <section class="section panel">
+   <div class="toolbar"><h2>Trade History</h2><span class="small" id="historyCount"></span></div>
+   <div id="accountTrades" class="small muted">No trades yet.</div>
+  </section>
+ </section>
+</main>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)toggleMenu()">
+ <div class="drawer-content">
+  <div class="toolbar"><h2>Menu</h2><button class="btn" onclick="toggleMenu()">✕</button></div>
+ <section class="panel cloud-panel" id="cloudPanel">
+  <div class="toolbar">
+   <div><h2>Cloud Sync</h2><div class="small">Use the same login on your phone and laptop to access your journal.</div></div>
+   <span class="small" id="cloudStatusBadge">Not connected</span>
+  </div>
+  <div id="cloudLoggedOut">
+   <div class="cloud-grid">
+    <div class="field"><label for="cloudEmail">Email</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    <div class="field"><label for="cloudPassword">Password</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div>
+   </div>
+   <div class="cloud-actions">
+    <button class="btn primary" type="button" onclick="cloudSignIn()">Log In</button>
+    <button class="btn" type="button" onclick="cloudSignUp()">Create Account</button>
+   </div>
+   <div class="cloud-status">Your journal continues to save on this device. Cloud sync starts after you log in.</div>
+  </div>
+  <div id="cloudLoggedIn" style="display:none">
+   <div class="small cloud-user" id="cloudUserLabel"></div>
+   <div class="cloud-actions">
+    <button class="btn primary" type="button" onclick="cloudSyncNow()">Sync Now</button>
+    <button class="btn" type="button" onclick="cloudSignOut()">Log Out</button>
+   </div>
+   <div class="cloud-status" id="cloudSyncMessage">Signed in. Preparing sync…</div>
+  </div>
+ </section>
+  <button class="btn" onclick="toggleSettings()">⚙ Settings</button>
+  <button class="btn" onclick="openAddAccount()">＋ Add Account</button>
+  <button class="btn" onclick="openTrade()">＋ Add Trade</button>
+  <button class="btn" onclick="showArchivedAccounts()">▣ Archived Accounts</button>
+  <div id="settings" class="section" style="display:none">
+   <h3>Appearance</h3>
+   <label class="small">Theme Mode</label>
+   <select id="themeSelect" onchange="setTheme(this.value)">
+    <option value="auto">Automatic</option>
+    <option value="dark">Dark</option>
+    <option value="light">Light</option>
+   </select>
+   <div class="section privacy-settings">
+    <h3><span class="privacy-heart">♥</span> Privacy & Display</h3>
+    <div class="small" style="margin-bottom:12px">Choose what financial figures are visible. Dollar amounts are shown by default. These preferences sync with your cloud journal.</div>
+    <div class="field display-setting"><label for="overallDisplaySelect">Overall dashboard (master display)</label><select id="overallDisplaySelect" onchange="setDisplaySetting('overall',this.value)"></select></div>
+    <div class="field display-setting"><label for="calendarDisplaySelect">Trading calendar</label><select id="calendarDisplaySelect" onchange="setDisplaySetting('calendar',this.value)"></select></div>
+    <div class="display-settings-group"><h3>Account Categories</h3><div id="categoryDisplaySettings"></div></div>
+    <div class="display-settings-group"><h3>Individual Accounts</h3><div id="accountDisplaySettings" class="small">Your account display controls will appear here.</div></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="modal" id="tradeDetailsModal" onclick="if(event.target===this)closeTradeDetails()">
+ <div class="modal-box">
+  <div class="toolbar">
+   <div><h2>Trade Details</h2><div class="small" id="detailAccount"></div></div>
+   <button class="btn" onclick="closeTradeDetails()">✕</button>
+  </div>
+  <div class="detail-hero">
+   <div class="symbol" id="detailSymbol">—</div>
+   <div class="small" id="detailTradeDate">—</div>
+   <div class="detail-direction" id="detailDirection">—</div>
+   <div class="pnl" id="detailNet">$0.00</div>
+   <div class="small">Net Profit / Loss</div>
+  </div>
+  <div class="detail-grid">
+   <div class="detail-item"><div class="label">Entry Price</div><div class="value" id="detailEntry">—</div></div>
+   <div class="detail-item"><div class="label">Exit Price</div><div class="value" id="detailExit">—</div></div>
+   <div class="detail-item"><div class="label">Lot Size</div><div class="value" id="detailLots">—</div></div>
+   <div class="detail-item"><div class="label">Trading Session</div><div class="value" id="detailSession">—</div></div>
+   <div class="detail-item"><div class="label">Gross P&L</div><div class="value" id="detailGross">—</div></div>
+   <div class="detail-item"><div class="label">Total Fees</div><div class="value" id="detailFees">—</div></div>
+   <div class="detail-item"><div class="label">Commission</div><div class="value" id="detailCommission">—</div></div>
+   <div class="detail-item"><div class="label">Swap</div><div class="value" id="detailSwap">—</div></div>
+   <div class="detail-item"><div class="label">Other Fees</div><div class="value" id="detailOtherFees">—</div></div>
+   <div class="detail-item"><div class="label">Risk</div><div class="value" id="detailRisk">—</div></div>
+   <div class="detail-item"><div class="label">R Multiple</div><div class="value" id="detailR">—</div></div>
+   <div class="detail-item"><div class="label">Account Starting Balance</div><div class="value" id="detailBalance">—</div></div>
+  </div>
+  <div class="detail-section"><h3>Strategy</h3><div class="detail-notes" id="detailStrategy">No strategy entered.</div></div>
+  <div class="detail-section"><h3>Trade Notes</h3><div class="detail-notes" id="detailNotes">No notes entered.</div></div>
+  <div class="detail-section">
+   <h3>Screenshots</h3>
+   <div class="detail-notes small" id="detailScreenshots">Screenshot storage has not been connected yet. Screenshots selected during trade entry are not currently saved.</div>
+  </div>
+  <div class="form-actions">
+   <button class="btn" onclick="startEditTrade()">✎ Edit Trade</button>
+   <button class="btn primary" onclick="closeTradeDetails()">Close</button>
+  </div>
+ </div>
+</div>
+
+<div class="modal" id="addAccountModal">
+ <div class="modal-box">
+  <div class="toolbar"><h2>Add New Account</h2><button class="btn" onclick="closeAddAccount()">✕</button></div>
+  <form id="addAccountForm">
+   <div class="form-grid">
+    <div class="field full"><label>Account Name *</label><input id="newAccountName" placeholder="Example: FTMO Funded Account" required maxlength="80"></div>
+    <div class="field full">
+     <label>Account Type *</label>
+     <select id="newAccountCategory" required>
+      <option value="Personal Live">Personal Live</option>
+      <option value="Prop Firm Funded">Prop Firm Funded</option>
+      <option value="Prop Challenges">Prop Challenges</option>
+     </select>
+    </div>
+    <div class="field full"><label>Starting Balance ($) *</label><input id="newAccountBalance" type="number" min="0" step="any" placeholder="Example: 10000" required></div>
+   </div>
+   <div class="form-actions">
+    <button type="button" class="btn" onclick="closeAddAccount()">Cancel</button>
+    <button type="submit" class="btn primary">Save Account</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<div class="modal" id="tradeModal">
+ <div class="modal-box">
+  <div class="toolbar">
+   <h2 id="tradeModalTitle">Add New Trade</h2>
+   <button class="btn" onclick="closeTrade()">✕</button>
+  </div>
+  <form id="tradeForm">
+   <div class="form-grid">
+    <div class="field full"><label>Trading Account *</label><select id="tradeAccount" required></select></div>
+    <div class="field"><label>Instrument *</label><input id="symbol" placeholder="XAUUSD" required></div>
+    <div class="field"><label>Direction</label><select id="direction"><option>Buy</option><option>Sell</option></select></div>
+    <div class="field"><label>Lot Size</label><input id="lots" type="number" step="any"></div>
+    <div class="field"><label>Session</label><select id="session"><option>Asian</option><option>London</option><option>New York</option><option>Other</option></select></div>
+    <div class="field"><label>Entry Price</label><input id="entry" type="number" step="any"></div>
+    <div class="field"><label>Exit Price</label><input id="exit" type="number" step="any"></div>
+
+    <div class="field">
+     <label>Entry Date & Time *</label>
+     <input id="entryTime" type="hidden">
+     <button type="button" class="date-display" id="entryTimeButton" onclick="openDateTimePicker('entryTime')">Select Entry Date & Time</button>
+    </div>
+
+    <div class="field">
+     <label>Exit Date & Time</label>
+     <input id="exitTime" type="hidden">
+     <button type="button" class="date-display" id="exitTimeButton" onclick="openDateTimePicker('exitTime')">Select Exit Date & Time</button>
+    </div>
+
+    <div class="field"><label>Gross P&L ($) *</label><input id="gross" type="number" step="any" value="0" required oninput="calculateNet()"></div>
+    <div class="field"><label>Commission ($)</label><input id="commission" type="number" step="any" value="0" oninput="calculateNet()"></div>
+    <div class="field"><label>Swap ($)</label><input id="swap" type="number" step="any" value="0" oninput="calculateNet()"></div>
+    <div class="field"><label>Other Fees ($)</label><input id="otherFees" type="number" step="any" value="0" oninput="calculateNet()"></div>
+    <div class="field"><label>Risk (%)</label><input id="risk" type="number" step="any"></div>
+    <div class="field"><label>R Multiple</label><input id="rMultiple" type="number" step="any"></div>
+    <div class="field full panel"><div class="small">Calculated Net P&L</div><strong id="netPreview">$0.00</strong></div>
+    <div class="field full"><label>Strategy</label><input id="strategy" placeholder="Your strategy"></div>
+    <div class="field full"><label>Trade Notes</label><textarea id="notes" placeholder="Entry reasoning, execution, lessons..."></textarea></div>
+    <div class="field full"><label>Screenshots</label><input id="screenshots" type="file" accept="image/*" multiple><div class="small">Screenshot storage will be connected in a later database update.</div></div>
+   </div>
+   <div class="form-actions">
+    <button class="btn" type="button" onclick="closeTrade()">Cancel</button>
+    <button class="btn primary" type="submit" id="tradeSubmitButton">Save Trade</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- Fully custom calendar and time popup -->
+<div class="modal" id="dateTimePickerModal" onclick="if(event.target===this)cancelDateTimePicker()">
+ <div class="date-picker-box">
+  <div class="toolbar">
+   <h2 id="dateTimePickerTitle">Select Date & Time</h2>
+   <button type="button" class="btn" onclick="cancelDateTimePicker()">✕</button>
+  </div>
+
+  <div class="picker-month">
+   <button type="button" class="btn" onclick="changePickerMonth(-1)">‹</button>
+   <strong id="pickerMonthLabel">Month Year</strong>
+   <button type="button" class="btn" onclick="changePickerMonth(1)">›</button>
+  </div>
+
+  <div class="picker-calendar" id="pickerCalendar"></div>
+
+  <div class="field" style="margin-top:20px">
+   <label>Select Time</label>
+   <div class="picker-time">
+    <select id="pickerHour" aria-label="Hour"></select>
+    <select id="pickerMinute" aria-label="Minute"></select>
+    <select id="pickerPeriod" aria-label="AM or PM">
+     <option value="AM">AM</option>
+     <option value="PM">PM</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="small" id="pickerSelectedLabel" style="margin-top:12px"></div>
+
+  <div class="date-picker-actions">
+   <button type="button" class="btn" onclick="cancelDateTimePicker()">Cancel</button>
+   <button type="button" class="btn primary" onclick="saveDateTimePicker()">Save Selection</button>
+  </div>
+ </div>
+</div>
+
+<div class="modal" id="editModal">
+ <div class="modal-box">
+  <div class="toolbar"><h2>Edit Account</h2><button class="btn" onclick="closeEdit()">✕</button></div>
+  <div class="form-grid">
+   <div class="field full"><label>Account Name</label><input id="editName" maxlength="80"></div>
+   <div class="field"><label>Starting Balance ($)</label><input id="editBalance" type="number" min="0" step="any"></div>
+   <div class="field"><label>Account Category</label>
+    <select id="editCategory"><option>Personal Live</option><option>Prop Firm Funded</option><option>Prop Challenges</option></select>
+   </div>
+  </div>
+  <div class="form-actions"><button class="btn" onclick="closeEdit()">Cancel</button><button class="btn primary" onclick="saveAccountEdit()">Save Changes</button></div>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const defaultAccounts=[
+ {id:"personal1",name:"Personal Live Account",category:"Personal Live",balance:5000},
+ {id:"funded1",name:"Prop Funded Account",category:"Prop Firm Funded",balance:100000},
+ {id:"challenge1",name:"Prop Challenge Account",category:"Prop Challenges",balance:50000}
+];
+
+function load(key,fallback){
+ try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}
+ catch(e){return fallback}
+}
+let accounts=load("eaj_accounts",defaultAccounts);
+let trades=load("eaj_trades",[]);
+let currentAccount=null;
+let currentTradeId=null;
+let editingTradeId=null;
+let month=new Date();
+let selectedDay=null;
+
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>Number(n||0).toFixed(2)+"%";
+const DISPLAY_OPTIONS='<option value="dollars">Dollar amount</option><option value="percent">Percentage</option><option value="both">Both</option>';
+const DISPLAY_CATEGORIES=["Personal Live","Prop Firm Funded","Prop Challenges"];
+function readDisplaySettings(){
+ const saved=load("eaj_display_settings",{});
+ return {overall:saved.overall||"dollars",calendar:saved.calendar||"dollars",categories:{...(saved.categories||{})},accounts:{...(saved.accounts||{})}};
+}
+let displaySettings=readDisplaySettings();
+function displayModeForAccount(a){return a?(displaySettings.accounts[a.id]||displaySettings.categories[a.category]||displaySettings.overall||"dollars"):(displaySettings.overall||"dollars")}
+function formatDisplay(amount,base,mode){
+ const dollars=money(amount),percentage=pct(base?amount/base*100:0);
+ if(mode==="percent")return percentage;
+ if(mode==="both")return dollars+" · "+percentage;
+ return dollars;
+}
+function saveDisplaySettings(){
+ localStorage.setItem("eaj_display_settings",JSON.stringify(displaySettings));
+ renderHome();
+ if(currentAccount&&account(currentAccount))renderAccount();
+ if(cloudUser&&cloudReady){cloudLocalDirty=true;clearTimeout(cloudSaveTimer);setCloudStatus("Display preferences saved. Cloud sync pending…");cloudSaveTimer=setTimeout(pushCloudData,700);}
+}
+function setDisplaySetting(scope,value,id){
+ if(!["dollars","percent","both"].includes(value))return;
+ if(scope==="overall"){
+  displaySettings.overall=value;
+  displaySettings.calendar=value;
+  DISPLAY_CATEGORIES.forEach(category=>displaySettings.categories[category]=value);
+  accounts.forEach(a=>displaySettings.accounts[a.id]=value);
+ }else if(scope==="calendar")displaySettings.calendar=value;
+ else if(scope==="category")displaySettings.categories[id]=value;
+ else if(scope==="account")displaySettings.accounts[id]=value;
+ saveDisplaySettings();
+}
+function renderDisplaySettings(){
+ ["overallDisplaySelect","calendarDisplaySelect"].forEach(id=>{const el=$(id);if(el){el.innerHTML=DISPLAY_OPTIONS;el.value=displaySettings[id.startsWith("overall")?"overall":"calendar"]||displaySettings.overall||"dollars";}});
+ const categoryHost=$("categoryDisplaySettings");
+ if(categoryHost)categoryHost.innerHTML=DISPLAY_CATEGORIES.map((name,i)=>`<div class="field display-setting"><label for="categoryDisplay${i}">${safe(name)}</label><select id="categoryDisplay${i}" onchange="setDisplaySetting('category',this.value,'${safe(name)}')">${DISPLAY_OPTIONS}</select></div>`).join("");
+ DISPLAY_CATEGORIES.forEach((name,i)=>{const el=$("categoryDisplay"+i);if(el)el.value=displaySettings.categories[name]||displaySettings.overall||"dollars";});
+ const accountHost=$("accountDisplaySettings");
+ if(accountHost){const all=[...accounts].sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));accountHost.innerHTML=all.length?all.map(a=>`<div class="field display-setting"><label for="accountDisplay_${safe(a.id)}">${safe(a.name)}${a.archived?" · Archived":""} <span class="muted">(${safe(a.category)})</span></label><select id="accountDisplay_${safe(a.id)}" onchange="setDisplaySetting('account',this.value,'${safe(String(a.id))}')">${DISPLAY_OPTIONS}</select></div>`).join(""):'<div class="small">No accounts have been added yet.</div>';all.forEach(a=>{const el=$("accountDisplay_"+a.id);if(el)el.value=displaySettings.accounts[a.id]||displaySettings.categories[a.category]||displaySettings.overall||"dollars";});}
+}
+
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function save(){
+ localStorage.setItem("eaj_accounts",JSON.stringify(accounts));
+ localStorage.setItem("eaj_trades",JSON.stringify(trades));
+ if(cloudUser && cloudReady){
+  cloudLocalDirty=true;
+  clearTimeout(cloudSaveTimer);
+  setCloudStatus("Changes saved on this device. Cloud sync pending…");
+  cloudSaveTimer=setTimeout(pushCloudData,1100);
+ }
+}
+function account(id){return accounts.find(a=>a.id===id)}
+function activeAccounts(){return accounts.filter(a=>!a.archived)}
+function archivedAccounts(){return accounts.filter(a=>a.archived)}
+function accountTrades(id){return trades.filter(t=>t.accountId===id)}
+function net(t){return Number(t.gross||0)-Number(t.fees||0)}
+function sum(list){return list.reduce((s,t)=>s+net(t),0)}
+
+function stats(list){
+ const wins=list.filter(t=>net(t)>0),losses=list.filter(t=>net(t)<0);
+ const win=sum(wins),loss=Math.abs(sum(losses));
+ const grossWins=list.filter(t=>Number(t.gross)>0).reduce((s,t)=>s+Number(t.gross),0);
+ const grossLosses=Math.abs(list.filter(t=>Number(t.gross)<0).reduce((s,t)=>s+Number(t.gross),0));
+ return {
+  count:list.length,net:sum(list),
+  winRate:list.length?wins.length/list.length*100:0,
+  pf:loss?win/loss:(win?"∞":"—"),
+  grossWin:grossWins,grossLoss:grossLosses,
+  fees:list.reduce((s,t)=>s+Number(t.fees||0),0),
+  avgR:list.length?list.reduce((s,t)=>s+Number(t.rMultiple||0),0)/list.length:0
+ };
+}
+
+function populateAccounts(){
+ const filter=$("accountFilter");
+ const previous=filter.value;
+ filter.innerHTML='<option value="all">All Accounts</option>';
+ $("tradeAccount").innerHTML="";
+ activeAccounts().forEach(a=>{
+  filter.add(new Option(a.name,a.id));
+  $("tradeAccount").add(new Option(a.name,a.id));
+ });
+ if(activeAccounts().some(a=>a.id===previous))filter.value=previous;
+ else filter.value="all";
+ if($("accountDisplaySettings"))renderDisplaySettings();
+}
+
+function filtered(){
+ const id=$("accountFilter").value;
+ return id==="all"?trades:trades.filter(t=>t.accountId===id);
+}
+
+function renderHome(){
+ const list=filtered(),s=stats(list);
+ const selectedId=$("accountFilter").value;
+ const baseAccounts=selectedId==="all"?activeAccounts():activeAccounts().filter(a=>a.id===selectedId);
+ const overallBase=baseAccounts.reduce((total,a)=>total+Number(a.balance||0),0);
+ $("overallNet").textContent=formatDisplay(s.net,overallBase,displaySettings.overall||"dollars");
+ $("overallNet").className="value "+(s.net>=0?"green":"red");
+ $("overallWin").textContent=pct(s.winRate);
+ $("overallCount").textContent=s.count;
+ $("overallPF").textContent=typeof s.pf==="number"?s.pf.toFixed(2):s.pf;
+ renderCalendar();
+ renderCategories();
+ renderRecent(list);
+}
+
+function renderCategories(){
+ $("categories").innerHTML="";
+ DISPLAY_CATEGORIES.forEach(category=>{
+  const group=activeAccounts().filter(a=>a.category===category);
+  const groupTrades=trades.filter(t=>group.some(a=>a.id===t.accountId));
+  const groupResult=sum(groupTrades),groupBase=group.reduce((total,a)=>total+Number(a.balance||0),0);
+  const categoryMode=displaySettings.categories[category]||displaySettings.overall||"dollars";
+  let html=`<div class="panel"><h3>${safe(category)}</h3><div class="${groupResult>=0?"green":"red"}" style="font-size:21px;font-weight:bold">${formatDisplay(groupResult,groupBase,categoryMode)}</div>`;
+  if(!group.length)html+='<div class="small" style="margin-top:12px">No accounts yet. Use Add Account to create one.</div>';
+  group.forEach(a=>{
+   const result=sum(accountTrades(a.id));
+   const mode=displayModeForAccount(a);
+   const shown=formatDisplay(result,Number(a.balance||0),mode);
+   html+=`<div class="account-card" onclick="openAccount('${safe(a.id)}')">
+    <div class="account-row"><strong>${safe(a.name)}</strong><strong class="${result>=0?"green":"red"}">${shown}</strong></div>
+    <div class="account-row"><span class="muted">Starting balance</span><span>${formatDisplay(a.balance,a.balance,mode)}</span></div>
+    <div class="account-row"><span class="muted">Current equity</span><span>${formatDisplay(Number(a.balance||0)+result,a.balance,mode)}</span></div>
+    <div class="small" style="margin-top:9px;color:var(--accent)">Open account dashboard →</div>
+   </div>`;
+  });
+  html+="</div>";
+  $("categories").innerHTML+=html;
+ });
+}
+function renderArchivedAccounts(){
+ const list=archivedAccounts();
+ $("archivedCount").textContent=list.length+" archived account"+(list.length===1?"":"s");
+ if(!list.length){
+  $("archivedAccountsList").innerHTML=`
+   <div class="empty-state">
+    <h3>No Archived Accounts</h3>
+    <div class="small">Accounts you archive will appear here. Their trade history will be preserved.</div>
+   </div>`;
+  return;
+ }
+ $("archivedAccountsList").innerHTML=list.map(a=>{
+  const accountList=accountTrades(a.id);
+  const result=sum(accountList);
+  const equity=Number(a.balance||0)+result;
+  const mode=displayModeForAccount(a),base=Number(a.balance||0);
+  return `<div class="panel archived-card" style="margin-bottom:13px">
+   <div class="toolbar">
+    <div><h3>${safe(a.name)}</h3><div class="small">${safe(a.category)} · Archived</div></div>
+    <strong class="${result>=0?"green":"red"}">${formatDisplay(result,base,mode)}</strong>
+   </div>
+   <div class="stat-grid">
+    <div class="stat"><div class="small">Starting Balance</div><div class="value">${formatDisplay(a.balance,base,mode)}</div></div>
+    <div class="stat"><div class="small">Current Equity</div><div class="value">${formatDisplay(equity,base,mode)}</div></div>
+    <div class="stat"><div class="small">Historical Net P&L</div><div class="value ${result>=0?"green":"red"}">${formatDisplay(result,base,mode)}</div></div>
+    <div class="stat"><div class="small">Total Trades</div><div class="value">${accountList.length}</div></div>
+   </div>
+   <div class="archived-actions">
+    <button class="btn" onclick="openAccount('${safe(a.id)}')">View Account History</button>
+    <button class="btn primary" onclick="restoreArchived('${safe(a.id)}')">Restore Account</button>
+   </div>
+  </div>`;
+ }).join("");
+}
+
+function showArchivedAccounts(){
+ $("drawer").classList.remove("open");
+ $("homePage").style.display="none";
+ $("accountPage").style.display="none";
+ $("archivedPage").style.display="block";
+ currentAccount=null;
+ renderArchivedAccounts();
+ window.scrollTo(0,0);
+}
+
+function calendarTradesForDate(key){
+ return trades.filter(t=>{
+  const tradeDate=(t.exitTime||t.entryTime||"").slice(0,10);
+  return tradeDate===key;
+ });
+}
+
+function renderCalendar(){
+ const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ $("monthLabel").textContent=month.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ const grid=$("calendar");grid.innerHTML="";
+ ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>{
+  const el=document.createElement("div");
+  el.className="day-label";el.textContent=d;grid.appendChild(el);
+ });
+ for(let i=0;i<first;i++)grid.appendChild(document.createElement("div"));
+ for(let d=1;d<=days;d++){
+  const key=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  const dayTrades=calendarTradesForDate(key);
+  const result=sum(dayTrades);
+  const b=document.createElement("button");b.className="day";
+  if(dayTrades.length)b.classList.add(result>=0?"profit":"loss");
+  if(selectedDay===key)b.classList.add("selected");
+  const dayAccountIds=[...new Set(dayTrades.map(t=>t.accountId))];
+  const dayBase=dayAccountIds.reduce((total,id)=>total+Number(account(id)?.balance||0),0);
+  b.innerHTML=`<div>${d}</div>${dayTrades.length?`<div class="amount">${formatDisplay(result,dayBase,displaySettings.calendar||displaySettings.overall||"dollars")} · ${dayTrades.length} trade${dayTrades.length===1?"":"s"}</div>`:""}`;
+  b.onclick=()=>showDay(key);
+  grid.appendChild(b);
+ }
+}
+
+function changeMonth(n){
+ month.setMonth(month.getMonth()+n);selectedDay=null;
+ renderCalendar();$("dayDetails").textContent="Select a date to view trades.";
+}
+
+function showDay(key){
+ selectedDay=key;renderCalendar();
+ const list=calendarTradesForDate(key);
+ if(!list.length){
+  $("dayDetails").innerHTML=`<h3>Trades on ${safe(key)}</h3>No trades recorded on this date.`;
+  return;
+ }
+ const grouped={};
+ list.forEach(t=>{
+  const id=t.accountId||"unknown";
+  if(!grouped[id])grouped[id]=[];
+  grouped[id].push(t);
+ });
+ let html=`<h3>Trades on ${safe(key)}</h3>`;
+ Object.entries(grouped).forEach(([id,accountList])=>{
+  const a=account(id);
+  const accountName=a?.name||"Unknown account";
+  const result=sum(accountList);
+  const groupBase=Number(a?.balance||0);
+  html+=`<div class="trade-account-group">
+   <div class="toolbar">
+    <div><h3>${safe(accountName)}</h3><div class="small">${safe(a?.category||"Account unavailable")}${a?.archived?" · Archived":""}</div></div>
+    <strong class="${result>=0?"green":"red"}">${formatDisplay(result,groupBase,displaySettings.calendar||displaySettings.overall||"dollars")}</strong>
+   </div>
+   ${accountList.map(tradeRow).join("")}
+  </div>`;
+ });
+ $("dayDetails").innerHTML=html;
+}
+
+function tradeRow(t){
+ const a=account(t.accountId);
+ const id=encodeURIComponent(String(t.id??""));
+ const mode=displayModeForAccount(a),base=Number(a?.balance||0);
+ return `<div class="trade-row" role="button" tabindex="0"
+  onclick="openTradeDetails('${id}')"
+  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTradeDetails('${id}')}">
+  <div>
+   <strong>${safe(t.symbol)} · ${safe(t.direction)}</strong>
+   <div class="small">${safe(a?.name||"Unknown account")}${a?.archived?" · Archived":""} · ${safe(t.session||"")}</div>
+   <div class="small">Gross ${formatDisplay(t.gross,base,mode)} · Fees ${formatDisplay(t.fees,base,mode)}</div>
+   <div class="small" style="color:var(--accent);margin-top:5px">Tap to view full trade details →</div>
+  </div>
+  <strong class="${net(t)>=0?"green":"red"}">${formatDisplay(net(t),base,mode)}</strong>
+ </div>`;
+}
+
+function setDetail(id,value){
+ $(id).textContent=value===null||value===undefined||value===""?"—":String(value);
+}
+
+function displayDate(value){
+ if(!value)return "Not entered";
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return String(value);
+ return d.toLocaleString("en-US",{
+  year:"numeric",month:"short",day:"numeric",
+  hour:"numeric",minute:"2-digit"
+ });
+}
+
+function openTradeDetails(encodedId){
+ let id;
+ try{id=decodeURIComponent(encodedId)}catch(e){id=encodedId}
+ const t=trades.find(item=>String(item.id)===String(id));
+ if(!t){alert("This trade could not be found.");return}
+ currentTradeId=String(t.id);
+ const a=account(t.accountId);
+ const result=net(t);
+ const fees=Number(t.fees??(Number(t.commission||0)+Number(t.swap||0)+Number(t.otherFees||0)));
+ setDetail("detailAccount",(a?.name||"Unknown account")+" · "+(a?.category||"Account unavailable")+(a?.archived?" · Archived":""));
+ setDetail("detailSymbol",t.symbol||"Unknown Instrument");
+ setDetail("detailTradeDate","Entry: "+displayDate(t.entryTime)+"  |  Exit: "+displayDate(t.exitTime));
+ setDetail("detailDirection",t.direction||"Direction not entered");
+ const detailMode=displayModeForAccount(a),detailBase=Number(a?.balance||0);
+ setDetail("detailNet",formatDisplay(result,detailBase,detailMode));
+ $("detailNet").className="pnl "+(result>=0?"green":"red");
+ setDetail("detailEntry",t.entry?Number(t.entry).toLocaleString("en-US"):"Not entered");
+ setDetail("detailExit",t.exit?Number(t.exit).toLocaleString("en-US"):"Not entered");
+ setDetail("detailLots",t.lots?String(t.lots):"Not entered");
+ setDetail("detailSession",t.session||"Not entered");
+ setDetail("detailGross",formatDisplay(t.gross,detailBase,detailMode));
+ setDetail("detailFees",formatDisplay(fees,detailBase,detailMode));
+ setDetail("detailCommission",formatDisplay(t.commission,detailBase,detailMode));
+ setDetail("detailSwap",formatDisplay(t.swap,detailBase,detailMode));
+ setDetail("detailOtherFees",formatDisplay(t.otherFees,detailBase,detailMode));
+ setDetail("detailRisk",t.risk?pct(t.risk):"Not entered");
+ setDetail("detailR",t.rMultiple?Number(t.rMultiple).toFixed(2)+"R":"Not entered");
+ setDetail("detailBalance",a?formatDisplay(a.balance,a.balance,detailMode):"Account unavailable");
+ setDetail("detailStrategy",t.strategy||"No strategy entered.");
+ setDetail("detailNotes",t.notes||"No notes entered.");
+ $("tradeDetailsModal").classList.add("open");
+}
+
+/* Custom date and time picker logic */
+let activeDateTarget=null;
+let pickerDraftDate=new Date();
+let pickerViewYear=pickerDraftDate.getFullYear();
+let pickerViewMonth=pickerDraftDate.getMonth();
+
+function pad2(n){return String(n).padStart(2,"0")}
+
+function localDateTimeNow(){
+ const now=new Date();
+ return now.getFullYear()+"-"+pad2(now.getMonth()+1)+"-"+pad2(now.getDate())+
+  "T"+pad2(now.getHours())+":"+pad2(now.getMinutes());
+}
+
+function parseLocalDateTime(value){
+ if(!value)return new Date();
+ const parts=value.split("T");
+ const dateParts=(parts[0]||"").split("-").map(Number);
+ const timeParts=(parts[1]||"00:00").split(":").map(Number);
+ if(dateParts.length!==3||dateParts.some(n=>!Number.isFinite(n)))return new Date();
+ return new Date(
+  dateParts[0],dateParts[1]-1,dateParts[2],
+  timeParts[0]||0,timeParts[1]||0,0,0
+ );
+}
+
+function formatDateKey(date){
+ return date.getFullYear()+"-"+pad2(date.getMonth()+1)+"-"+pad2(date.getDate());
+}
+
+function updateDateTimeButtons(){
+ ["entryTime","exitTime"].forEach(id=>{
+  const value=$(id).value;
+  const button=$(id+"Button");
+  if(!value){
+   button.textContent=id==="entryTime"?"Select Entry Date & Time":"Select Exit Date & Time";
+   return;
+  }
+  const date=parseLocalDateTime(value);
+  button.textContent=date.toLocaleDateString("en-US",{
+   month:"short",day:"numeric",year:"numeric"
+  })+" · "+date.toLocaleTimeString("en-US",{
+   hour:"numeric",minute:"2-digit"
+  });
+ });
+}
+
+function populatePickerTime(){
+ $("pickerHour").innerHTML="";
+ $("pickerMinute").innerHTML="";
+ for(let h=1;h<=12;h++){
+  $("pickerHour").add(new Option(pad2(h),String(h)));
+ }
+ for(let m=0;m<60;m++){
+  $("pickerMinute").add(new Option(pad2(m),String(m)));
+ }
+}
+
+function setPickerTime(date){
+ let hour=date.getHours();
+ const period=hour>=12?"PM":"AM";
+ hour=hour%12||12;
+ $("pickerHour").value=String(hour);
+ $("pickerMinute").value=String(date.getMinutes());
+ $("pickerPeriod").value=period;
+}
+
+function getPickerTime(){
+ let hour=Number($("pickerHour").value);
+ const minute=Number($("pickerMinute").value);
+ if($("pickerPeriod").value==="PM"&&hour!==12)hour+=12;
+ if($("pickerPeriod").value==="AM"&&hour===12)hour=0;
+ return pad2(hour)+":"+pad2(minute);
+}
+
+function renderPickerCalendar(){
+ const grid=$("pickerCalendar");
+ grid.innerHTML="";
+ const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+ weekdays.forEach(day=>{
+  const label=document.createElement("div");
+  label.className="picker-weekday";
+  label.textContent=day;
+  grid.appendChild(label);
+ });
+
+ const firstDay=new Date(pickerViewYear,pickerViewMonth,1).getDay();
+ const daysInMonth=new Date(pickerViewYear,pickerViewMonth+1,0).getDate();
+ const todayKey=formatDateKey(new Date());
+ const selectedKey=formatDateKey(pickerDraftDate);
+
+ for(let i=0;i<firstDay;i++){
+  const blank=document.createElement("div");
+  blank.className="picker-day empty";
+  grid.appendChild(blank);
+ }
+
+ for(let day=1;day<=daysInMonth;day++){
+  const date=new Date(pickerViewYear,pickerViewMonth,day);
+  const key=formatDateKey(date);
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="picker-day";
+  button.textContent=day;
+
+  if(key===selectedKey)button.classList.add("selected");
+  if(key===todayKey)button.classList.add("today");
+
+  button.addEventListener("click",()=>{
+   pickerDraftDate.setFullYear(pickerViewYear,pickerViewMonth,day);
+   renderPickerCalendar();
+  });
+
+  grid.appendChild(button);
+ }
+
+ $("pickerMonthLabel").textContent=new Date(
+  pickerViewYear,pickerViewMonth,1
+ ).toLocaleDateString("en-US",{month:"long",year:"numeric"});
+
+ $("pickerSelectedLabel").textContent="Selected date: "+
+  pickerDraftDate.toLocaleDateString("en-US",{
+   weekday:"long",month:"long",day:"numeric",year:"numeric"
+  });
+}
+
+function changePickerMonth(amount){
+ const next=new Date(pickerViewYear,pickerViewMonth+amount,1);
+ pickerViewYear=next.getFullYear();
+ pickerViewMonth=next.getMonth();
+ renderPickerCalendar();
+}
+
+function openDateTimePicker(target){
+ activeDateTarget=target;
+ let value=$(target).value;
+
+ if(!value){
+  value=target==="entryTime"
+   ?localDateTimeNow()
+   :($("entryTime").value||localDateTimeNow());
+ }
+
+ pickerDraftDate=parseLocalDateTime(value);
+ pickerViewYear=pickerDraftDate.getFullYear();
+ pickerViewMonth=pickerDraftDate.getMonth();
+
+ $("dateTimePickerTitle").textContent=
+  target==="entryTime"?"Select Entry Date & Time":"Select Exit Date & Time";
+
+ setPickerTime(pickerDraftDate);
+ renderPickerCalendar();
+ $("dateTimePickerModal").classList.add("open");
+}
+
+function saveDateTimePicker(){
+ if(!activeDateTarget)return;
+
+ const date=formatDateKey(pickerDraftDate);
+ const time=getPickerTime();
+
+ $(activeDateTarget).value=date+"T"+time;
+ updateDateTimeButtons();
+
+ $("dateTimePickerModal").classList.remove("open");
+ activeDateTarget=null;
+}
+
+function cancelDateTimePicker(){
+ $("dateTimePickerModal").classList.remove("open");
+ activeDateTarget=null;
+}
+
+/* Start editing the currently selected trade */
+function startEditTrade(){
+ const t=trades.find(item=>String(item.id)===String(currentTradeId));
+ if(!t){
+  alert("This trade could not be found.");
+  return;
+ }
+
+ editingTradeId=String(t.id);
+ populateAccounts();
+
+ const existingAccount=account(t.accountId);
+ if(existingAccount&&!Array.from($("tradeAccount").options).some(o=>o.value===String(existingAccount.id))){
+  $("tradeAccount").add(new Option(existingAccount.name+" (Archived)",existingAccount.id));
+ }
+
+ $("tradeForm").reset();
+ $("tradeAccount").value=t.accountId;
+ $("symbol").value=t.symbol||"";
+ $("direction").value=t.direction||"Buy";
+ $("lots").value=t.lots??"";
+ $("session").value=t.session||"Asian";
+ $("entry").value=t.entry??"";
+ $("exit").value=t.exit??"";
+ $("entryTime").value=t.entryTime||"";
+ $("exitTime").value=t.exitTime||"";
+ updateDateTimeButtons();
+ $("gross").value=t.gross??0;
+ $("commission").value=t.commission??0;
+ $("swap").value=t.swap??0;
+ $("otherFees").value=t.otherFees??0;
+ $("risk").value=t.risk??"";
+ $("rMultiple").value=t.rMultiple??"";
+ $("strategy").value=t.strategy||"";
+ $("notes").value=t.notes||"";
+
+ $("tradeModalTitle").textContent="Edit Trade";
+ $("tradeSubmitButton").textContent="Save Changes";
+ $("tradeDetailsModal").classList.remove("open");
+ $("tradeModal").classList.add("open");
+ calculateNet();
+}
+
+function closeTradeDetails(){
+ $("tradeDetailsModal").classList.remove("open");
+ currentTradeId=null;
+}
+
+function renderRecent(list){
+ $("recentTrades").innerHTML=list.length?[...list].sort((a,b)=>(b.exitTime||b.entryTime).localeCompare(a.exitTime||a.entryTime)).slice(0,8).map(tradeRow).join(""):"No trades recorded yet.";
+}
+
+function showHome(){
+ $("accountPage").style.display="none";
+ $("archivedPage").style.display="none";
+ $("homePage").style.display="block";
+ currentAccount=null;
+ renderHome();
+ window.scrollTo(0,0);
+}
+
+function openAccount(id){
+ currentAccount=id;
+ const a=account(id);if(!a)return;
+ $("homePage").style.display="none";
+ $("archivedPage").style.display="none";
+ $("accountPage").style.display="block";
+ renderAccount();
+ window.scrollTo(0,0);
+}
+
+function renderAccount(){
+ const a=account(currentAccount);if(!a)return;
+ const list=accountTrades(a.id).sort((x,y)=>(x.exitTime||x.entryTime).localeCompare(y.exitTime||y.entryTime));
+ const s=stats(list),equity=a.balance+s.net,accountMode=displayModeForAccount(a),accountBase=Number(a.balance||0);
+ const showAccountValue=value=>formatDisplay(value,accountBase,accountMode);
+ $("accountTitle").textContent=a.name;
+ $("accountSubtitle").textContent=a.category+(a.archived?" · Archived account":"");
+ $("editAccountButton").style.display=a.archived?"none":"inline-block";
+ $("archiveAccountButton").style.display=a.archived?"none":"inline-block";
+ $("restoreAccountButton").style.display=a.archived?"inline-block":"none";
+ $("aEquity").textContent=showAccountValue(equity);
+ $("aNet").textContent=showAccountValue(s.net);
+ $("aNet").className="value "+(s.net>=0?"green":"red");
+ $("aWin").textContent=pct(s.winRate);
+ $("aCount").textContent=s.count;
+ $("aStarting").textContent=showAccountValue(a.balance);
+ $("aReturn").textContent=pct(a.balance?s.net/a.balance*100:0);
+ $("aPF").textContent=typeof s.pf==="number"?s.pf.toFixed(2):s.pf;
+ $("aR").textContent=list.length?s.avgR.toFixed(2)+"R":"—";
+ $("aGrossWin").textContent=showAccountValue(s.grossWin);
+ $("aGrossLoss").textContent=showAccountValue(s.grossLoss);
+ $("aFees").textContent=showAccountValue(s.fees);
+ $("aDD").textContent=pct(drawdown(list,a.balance));
+ $("historyCount").textContent=list.length+" trades";
+ $("accountTrades").innerHTML=list.length?[...list].reverse().map(t=>tradeRow(t)+`<div class="small" style="padding:0 10px 10px">Entry: ${safe(t.entryTime)} · Exit: ${safe(t.exitTime||"Not entered")} · Risk: ${t.risk||0}% · R: ${t.rMultiple||0}R</div><div class="small" style="padding:0 10px 10px">Strategy: ${safe(t.strategy)} · ${safe(t.notes)}</div>`).join(""):"No trades recorded yet.";
+ renderBreakdowns(list,a.balance,accountMode);
+ drawEquity(list,a.balance,accountMode);
+}
+
+function drawdown(list,starting){
+ let peak=starting,equity=starting,max=0;
+ list.forEach(t=>{equity+=net(t);peak=Math.max(peak,equity);if(peak>0)max=Math.max(max,(peak-equity)/peak*100)});
+ return max;
+}
+
+function renderBreakdowns(list,startingBalance=0,mode="dollars"){
+ const months={},sessions={},symbols={};
+ list.forEach(t=>{
+  const date=t.exitTime||t.entryTime;
+  const key=(date||"").slice(0,7)||"Unknown";
+  months[key]=(months[key]||0)+net(t);
+  const session=t.session||"Other";
+  sessions[session]=(sessions[session]||0)+net(t);
+  const symbol=t.symbol||"Unknown";
+  symbols[symbol]=(symbols[symbol]||0)+net(t);
+ });
+ const make=(obj)=>Object.keys(obj).length?Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([name,value])=>`<div class="bar-row"><span>${safe(name)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,Math.abs(value)/(Math.max(1,...Object.values(obj).map(Math.abs)))*100)}%;background:${value<0?"var(--red)":"var(--green)"}"></div></div><strong class="${value>=0?"green":"red"}">${formatDisplay(value,startingBalance,mode)}</strong></div>`).join(""):"No data yet.";
+ $("monthlyStats").innerHTML=make(months);
+ $("sessionStats").innerHTML=make(sessions);
+ $("instrumentStats").innerHTML=make(symbols);
+}
+
+function drawEquity(list,starting,mode="dollars"){
+ const canvas=$("equityChart"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(300,rect.width)*dpr;canvas.height=190*dpr;
+ const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);
+ const w=canvas.width/dpr,h=190;
+ ctx.clearRect(0,0,w,h);
+ const values=[starting];let value=starting;
+ list.forEach(t=>{value+=net(t);values.push(value)});
+ const min=Math.min(...values),max=Math.max(...values),range=max-min||1;
+ const pad=20;
+ ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--accent").trim();
+ ctx.lineWidth=2;ctx.beginPath();
+ values.forEach((v,i)=>{
+  const x=pad+i*(w-2*pad)/Math.max(1,values.length-1);
+  const y=h-pad-(v-min)/range*(h-2*pad);
+  if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ });
+ ctx.stroke();
+ ctx.fillStyle=getComputedStyle(document.body).getPropertyValue("--muted").trim();
+ ctx.font="11px Arial";ctx.fillText(money(max),pad,14);ctx.fillText(money(min),pad,h-3);
+}
+
+function openTrade(){
+ $("drawer").classList.remove("open");
+ editingTradeId=null;
+ currentTradeId=null;
+ $("tradeForm").reset();
+ $("tradeModalTitle").textContent="Add New Trade";
+ $("tradeSubmitButton").textContent="Save Trade";
+ populateAccounts();
+
+ if(!$("tradeAccount").options.length){
+  alert("Add an active account before recording a trade.");
+  return;
+ }
+
+ $("gross").value=0;
+ $("commission").value=0;
+ $("swap").value=0;
+ $("otherFees").value=0;
+ $("entryTime").value=localDateTimeNow();
+ $("exitTime").value="";
+ updateDateTimeButtons();
+
+ if(currentAccount&&!account(currentAccount)?.archived){
+  $("tradeAccount").value=currentAccount;
+ }
+
+ $("tradeModal").classList.add("open");
+ calculateNet();
+}
+
+function closeTrade(){
+ $("tradeModal").classList.remove("open");
+ $("dateTimePickerModal").classList.remove("open");
+ activeDateTarget=null;
+ editingTradeId=null;
+ currentTradeId=null;
+ $("tradeModalTitle").textContent="Add New Trade";
+ $("tradeSubmitButton").textContent="Save Trade";
+ $("tradeForm").reset();
+ updateDateTimeButtons();
+ $("gross").value=0;
+ $("commission").value=0;
+ $("swap").value=0;
+ $("otherFees").value=0;
+ calculateNet();
+}
+
+function calculateNet(){
+ const gross=Number($("gross").value)||0;
+ const fees=(Number($("commission").value)||0)+(Number($("swap").value)||0)+(Number($("otherFees").value)||0);
+ const value=gross-fees;
+ $("netPreview").textContent=money(value);
+ $("netPreview").className=value>=0?"green":"red";
+}
+
+$("tradeForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ if(!$("entryTime").value){
+  alert("Please select an entry date and time.");
+  return;
+ }
+
+ const gross=Number($("gross").value)||0;
+ const commission=Number($("commission").value)||0;
+ const swap=Number($("swap").value)||0;
+ const other=Number($("otherFees").value)||0;
+
+ const updatedFields={
+  accountId:$("tradeAccount").value,
+  symbol:$("symbol").value.trim().toUpperCase(),
+  direction:$("direction").value,
+  lots:Number($("lots").value)||0,
+  session:$("session").value,
+  entry:Number($("entry").value)||0,
+  exit:Number($("exit").value)||0,
+  entryTime:$("entryTime").value,
+  exitTime:$("exitTime").value||$("entryTime").value,
+  gross,
+  commission,
+  swap,
+  otherFees:other,
+  fees:commission+swap+other,
+  risk:Number($("risk").value)||0,
+  rMultiple:Number($("rMultiple").value)||0,
+  strategy:$("strategy").value,
+  notes:$("notes").value
+ };
+
+ if(editingTradeId!==null){
+  const index=trades.findIndex(t=>String(t.id)===String(editingTradeId));
+  if(index===-1){
+   alert("This trade could not be found. No changes were saved.");
+   return;
+  }
+
+  const originalTrade={...trades[index]};
+  const updatedTrade={...originalTrade,...updatedFields,id:originalTrade.id};
+  trades[index]=updatedTrade;
+
+  try{
+   save();
+  }catch(err){
+   trades[index]=originalTrade;
+   alert("Unable to save changes. Device storage may be full.");
+   return;
+  }
+
+  editingTradeId=null;
+  closeTrade();
+  populateAccounts();
+
+  if(currentAccount&&account(currentAccount)){
+   renderAccount();
+  }else{
+   renderHome();
+  }
+
+  alert("Trade updated successfully. Your statistics have been recalculated.");
+  return;
+ }
+
+ const trade={
+  id:Date.now().toString(),
+  ...updatedFields
+ };
+
+ trades.push(trade);
+
+ try{
+  save();
+ }catch(err){
+  trades.pop();
+  alert("Unable to save. Device storage may be full.");
+  return;
+ }
+
+ closeTrade();
+ populateAccounts();
+
+ if(currentAccount)renderAccount();
+ else renderHome();
+
+ alert("Trade saved successfully on this device.");
+});
+
+function openAddAccount(){
+ $("drawer").classList.remove("open");
+ $("addAccountForm").reset();
+ $("addAccountModal").classList.add("open");
+}
+function closeAddAccount(){$("addAccountModal").classList.remove("open")}
+
+$("addAccountForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=$("newAccountName").value.trim();
+ const category=$("newAccountCategory").value;
+ const balance=Number($("newAccountBalance").value);
+ if(!name){alert("Please enter an account name.");return}
+ if(!Number.isFinite(balance)||balance<0){alert("Please enter a valid starting balance.");return}
+ const newAccount={id:"account_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),name,category,balance,archived:false};
+ accounts.push(newAccount);
+ try{save()}catch(error){accounts.pop();alert("Unable to save account. Device storage may be full.");return}
+ populateAccounts();closeAddAccount();showHome();
+ alert(name+" has been added successfully!");
+});
+
+function archiveAccount(){
+ const a=account(currentAccount);
+ if(!a||a.archived)return;
+ const count=accountTrades(a.id).length;
+ const message=`Archive "${a.name}"?\n\nIt will disappear from your active account categories and trade-entry list. Its ${count} existing trade(s) and performance history will be preserved. You can restore it later from the Archived Accounts menu.`;
+ if(!confirm(message))return;
+ a.archived=true;
+ try{save()}catch(error){a.archived=false;alert("Unable to archive account. Device storage may be full.");return}
+ populateAccounts();showHome();
+ alert("Account archived. Its trade history has been preserved.");
+}
+
+function restoreAccount(){
+ if(!currentAccount)return;
+ restoreArchived(currentAccount);
+}
+
+function restoreArchived(id){
+ const a=account(id);
+ if(!a||!a.archived)return;
+ a.archived=false;
+ try{save()}catch(error){a.archived=true;alert("Unable to restore account. Device storage may be full.");return}
+ populateAccounts();
+ if($("archivedPage").style.display!=="none")renderArchivedAccounts();
+ else if(currentAccount===id)renderAccount();
+ else renderHome();
+ alert(a.name+" has been restored to "+a.category+".");
+}
+
+function toggleMenu(){$("drawer").classList.toggle("open")}
+function toggleSettings(){$("settings").style.display=$("settings").style.display==="none"?"block":"none"}
+
+function setTheme(mode){localStorage.setItem("eaj_theme",mode);applyTheme()}
+
+function applyTheme(){
+ const mode=localStorage.getItem("eaj_theme")||"auto";
+ const light=mode==="light"||(mode==="auto"&&window.matchMedia("(prefers-color-scheme: light)").matches);
+ document.body.classList.toggle("light",light);
+ if($("themeSelect"))$("themeSelect").value=mode;
+}
+
+function editAccount(){
+ const a=account(currentAccount);if(!a||a.archived)return;
+ $("editName").value=a.name;
+ $("editBalance").value=a.balance;
+ $("editCategory").value=a.category;
+ $("editModal").classList.add("open");
+}
+function closeEdit(){$("editModal").classList.remove("open")}
+
+function saveAccountEdit(){
+ const a=account(currentAccount);if(!a||a.archived)return;
+ const balance=Number($("editBalance").value);
+ if(!$("editName").value.trim()||!Number.isFinite(balance)||balance<0){alert("Enter a valid name and starting balance.");return}
+ const original={...a};
+ a.name=$("editName").value.trim();
+ a.balance=balance;
+ a.category=$("editCategory").value;
+ try{
+  save();
+ }catch(error){
+  Object.assign(a,original);
+  alert("Unable to save changes. Device storage may be full.");
+  return;
+ }
+ populateAccounts();closeEdit();renderAccount();renderCategories();
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  if($("dateTimePickerModal").classList.contains("open"))cancelDateTimePicker();
+  else if($("tradeModal").classList.contains("open"))closeTrade();
+  else if($("tradeDetailsModal").classList.contains("open"))closeTradeDetails();
+ }
+});
+
+// Supabase cloud sync: the publishable key is intended for browser use.
+const SUPABASE_URL="https://ondxpndgncinetylrlkm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_0vBKINfSckzgtejQaFLl6w_vxqzzZlK";
+const supabaseClient=window.supabase?.createClient
+ ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}})
+ : null;
+let cloudUser=null,cloudReady=false,cloudBusy=false,cloudLocalDirty=false,cloudSaveTimer=null,cloudLastUpdated=null;
+function setCloudStatus(message){
+ const el=$("cloudSyncMessage");if(el)el.textContent=message;
+ const badge=$("cloudStatusBadge");if(badge){badge.textContent=cloudUser?"✓ Connected":"Not connected";badge.className="small "+(cloudUser?"connected":"disconnected");}
+}
+function refreshCloudAuthUI(){
+ $("cloudLoggedOut").style.display=cloudUser?"none":"block";
+ $("cloudLoggedIn").style.display=cloudUser?"block":"none";
+ $("cloudUserLabel").textContent=cloudUser?"Signed in as "+cloudUser.email:"";
+ $("cloudStatusBadge").textContent=cloudUser?"✓ Connected":"Not connected";
+ $("cloudStatusBadge").className="small "+(cloudUser?"connected":"disconnected");
+}
+function localHasJournalData(){
+ const starterIds=["personal1","funded1","challenge1"];
+ return trades.length>0 || accounts.some(a=>!starterIds.includes(a.id));
+}
+function cloudHasJournalData(payload){
+ const a=Array.isArray(payload?.accounts)?payload.accounts:[];
+ const t=Array.isArray(payload?.trades)?payload.trades:[];
+ const starterIds=["personal1","funded1","challenge1"];
+ return t.length>0 || a.some(x=>!starterIds.includes(x.id));
+}
+function renderAfterCloudLoad(){
+ currentAccount=null;currentTradeId=null;editingTradeId=null;
+ $("homePage").style.display="block";$("accountPage").style.display="none";$("archivedPage").style.display="none";
+ populateAccounts();renderHome();
+}
+function applyCloudPayload(payload){
+ if(!payload || !Array.isArray(payload.accounts) || !Array.isArray(payload.trades)) throw new Error("Cloud journal data has an unexpected format.");
+ accounts=payload.accounts;trades=payload.trades;
+ if(payload.displaySettings&&typeof payload.displaySettings==="object")displaySettings={overall:payload.displaySettings.overall||"dollars",calendar:payload.displaySettings.calendar||displaySettings.overall||"dollars",categories:{...(payload.displaySettings.categories||{})},accounts:{...(payload.displaySettings.accounts||{})}};
+ localStorage.setItem("eaj_display_settings",JSON.stringify(displaySettings));
+ localStorage.setItem("eaj_accounts",JSON.stringify(accounts));
+ localStorage.setItem("eaj_trades",JSON.stringify(trades));
+ renderAfterCloudLoad();
+}
+async function cloudSignUp(){
+ if(!supabaseClient){alert("The Supabase library did not load. Check your internet connection and reload the app.");return;}
+ const email=$("cloudEmail").value.trim(),password=$("cloudPassword").value;
+ if(!email||password.length<8){alert("Enter a valid email and a password with at least 8 characters.");return;}
+ setCloudStatus("Creating your login…");
+ const {data,error}=await supabaseClient.auth.signUp({email,password});
+ if(error){setCloudStatus(error.message);alert(error.message);return;}
+ if(data.session){cloudUser=data.user;refreshCloudAuthUI();await syncCloudJournal();}
+ else {setCloudStatus("Account created. Check your email for the confirmation link, then log in here.");alert("Account created. Check your email for a confirmation link. After confirming, return here and log in.");}
+}
+async function cloudSignIn(){
+ if(!supabaseClient){alert("The Supabase library did not load. Check your internet connection and reload the app.");return;}
+ const email=$("cloudEmail").value.trim(),password=$("cloudPassword").value;
+ if(!email||!password){alert("Enter your email and password.");return;}
+ setCloudStatus("Logging in…");
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){setCloudStatus(error.message);alert(error.message);return;}
+ cloudUser=data.user;refreshCloudAuthUI();await syncCloudJournal();
+}
+async function cloudSignOut(){
+ if(!supabaseClient)return;
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){alert(error.message);return;}
+ cloudUser=null;cloudReady=false;cloudLocalDirty=false;cloudLastUpdated=null;
+ refreshCloudAuthUI();setCloudStatus("Logged out. This device's local journal remains available.");
+}
+async function readCloudRow(){
+ const {data,error}=await supabaseClient.from("eaj_journals").select("payload,updated_at").eq("user_id",cloudUser.id).maybeSingle();
+ if(error)throw error;return data;
+}
+async function pushCloudData(){
+ if(!supabaseClient||!cloudUser||!cloudReady||cloudBusy)return;
+ cloudBusy=true;
+ try{
+  const latest=await readCloudRow();
+  if(latest&&latest.updated_at&&cloudLastUpdated&&new Date(latest.updated_at)>new Date(cloudLastUpdated)){
+   const overwrite=confirm("A newer journal version is already in the cloud. Press OK to replace that cloud version with this device's data. Press Cancel to download the newer cloud version and replace this device's local data.");
+   if(!overwrite){applyCloudPayload(latest.payload);cloudLastUpdated=latest.updated_at;cloudLocalDirty=false;setCloudStatus("Loaded the newer cloud version · "+new Date(latest.updated_at).toLocaleString());return;}
+  }
+  const now=new Date().toISOString();
+  const payload={version:1,accounts,trades,displaySettings};
+  const {error}=await supabaseClient.from("eaj_journals").upsert({user_id:cloudUser.id,payload,updated_at:now},{onConflict:"user_id"});
+  if(error)throw error;
+  cloudLastUpdated=now;cloudLocalDirty=false;setCloudStatus("Synced successfully · "+new Date(now).toLocaleString());
+ }catch(error){setCloudStatus("Cloud sync failed: "+(error.message||"Unknown error"));}
+ finally{cloudBusy=false;}
+}
+async function syncCloudJournal(manual=false){
+ if(!supabaseClient||!cloudUser||cloudBusy)return;
+ cloudBusy=true;cloudReady=false;setCloudStatus("Checking your cloud journal…");
+ try{
+  const row=await readCloudRow();
+  if(!row){
+   cloudReady=true;cloudLocalDirty=true;
+   setCloudStatus("First sync: uploading this device's journal…");
+   cloudBusy=false;await pushCloudData();return;
+  }
+  const cloudPayload=row.payload||{};
+  const localHas=localHasJournalData(),remoteHas=cloudHasJournalData(cloudPayload);
+  let choice="cloud";
+  if(localHas&&remoteHas){
+   const useCloud=confirm("A journal already exists in the cloud, and this device also has journal data.\n\nPress OK to DOWNLOAD the cloud journal onto this device (replacing its local accounts and trades).\n\nPress Cancel to UPLOAD this device's journal and replace the cloud copy.");
+   choice=useCloud?"cloud":"local";
+  }else if(localHas&&!remoteHas){choice="local";}
+  else {choice="cloud";}
+  if(choice==="cloud"){
+   applyCloudPayload(cloudPayload);cloudLastUpdated=row.updated_at||null;cloudLocalDirty=false;
+   setCloudStatus("Cloud journal loaded · "+(row.updated_at?new Date(row.updated_at).toLocaleString():"timestamp unavailable"));
+  }else{
+   cloudReady=true;cloudLocalDirty=true;cloudBusy=false;await pushCloudData();return;
+  }
+  cloudReady=true;
+ }catch(error){cloudReady=false;setCloudStatus("Sync error: "+(error.message||"Unknown error"));alert("Cloud sync could not finish: "+(error.message||"Unknown error"));}
+ finally{cloudBusy=false;}
+}
+async function cloudSyncNow(){
+ if(!cloudUser)return;
+ if(cloudLocalDirty){
+  const upload=confirm("This device has unsynced changes. Press OK to upload this device's journal to the cloud. Press Cancel to check and download the cloud copy instead.");
+  if(upload){await pushCloudData();return;}
+ }
+ await syncCloudJournal(true);
+}
+async function checkCloudOnReturn(){
+ if(!cloudUser||!cloudReady||cloudBusy)return;
+ if(cloudLocalDirty){await pushCloudData();return;}
+ try{
+  const row=await readCloudRow();
+  if(row&&row.updated_at&&(!cloudLastUpdated||new Date(row.updated_at)>new Date(cloudLastUpdated))){
+   applyCloudPayload(row.payload);cloudLastUpdated=row.updated_at;setCloudStatus("Updated from cloud · "+new Date(row.updated_at).toLocaleString());
+  }
+ }catch(error){setCloudStatus("Could not check for cloud updates: "+(error.message||"Unknown error"));}
+}
+if(supabaseClient){
+ supabaseClient.auth.getSession().then(({data,error})=>{
+  if(error){setCloudStatus(error.message);return;}
+  if(data.session){cloudUser=data.session.user;refreshCloudAuthUI();syncCloudJournal();}
+  else refreshCloudAuthUI();
+ });
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){cloudUser=null;cloudReady=false;refreshCloudAuthUI();}
+  else if(session&&event==="SIGNED_IN"){cloudUser=session.user;refreshCloudAuthUI();setTimeout(()=>{if(!cloudReady)syncCloudJournal();},0);}
+ });
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkCloudOnReturn();});
+ window.addEventListener("online",()=>{if(cloudUser)checkCloudOnReturn();});
+}else{
+ setCloudStatus("Supabase client could not load. Check your connection and reload.");
+}
+
+populatePickerTime();
+populateAccounts();
+renderDisplaySettings();
+applyTheme();
+window.matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{
+ if((localStorage.getItem("eaj_theme")||"auto")==="auto")applyTheme();
+});
+updateDateTimeButtons();
+renderHome();
+
+window.addEventListener("resize",()=>{
+ if(currentAccount&&account(currentAccount)){const a=account(currentAccount);drawEquity(accountTrades(currentAccount),a.balance,displayModeForAccount(a));}
+});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Service worker registration failed:",err)));}
+</script>
+</body>
+</html>
+
