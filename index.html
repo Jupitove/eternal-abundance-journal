@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111522">
+<meta name="theme-color" content="#202220">
 <meta name="description" content="Eternal Abundance Journal — personal trading journal with secure cloud sync.">
 <link rel="manifest" href="manifest.json">
 <title>Eternal Abundance Journal</title>
@@ -19,7 +19,7 @@ body.light{
  --bg:#f2f4f8;--panel:#fff;--panel2:#e9edf4;
  --text:#202638;--muted:#687286;--border:#d9dfeb;
  --accent:#7054db;--green:#16895e;--red:#d8495a;
- --input:#f7f8fb;
+ --input:#f7f8fb;--calendar-win:#dcefe4;--calendar-loss:#f4dddd;--calendar-neutral:#e9edf4;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:.2s}
@@ -50,6 +50,10 @@ textarea{min-height:85px;resize:vertical}
 .account-card:hover{border-color:var(--accent);transform:translateY(-2px)}
 .account-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:7px}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-summary-row{display:flex;align-items:stretch;justify-content:space-between;gap:12px;margin:12px 0 16px}
+.calendar-month-summary{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px}
+.calendar-month-value{font-size:23px;font-weight:bold;margin:6px 0 4px;overflow-wrap:anywhere}
+.calendar-display-control{width:min(210px,42%);display:flex;flex-direction:column;justify-content:center;gap:7px}
 .day-label{text-align:center;color:var(--muted);font-size:12px;padding:7px 0}
 .day{min-height:62px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px;text-align:left}
 .day.profit{border-bottom:3px solid var(--green)}
@@ -185,6 +189,9 @@ textarea{min-height:85px;resize:vertical}
  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .day{min-height:53px;padding:4px}
  .day .amount{font-size:9px}
+ .calendar-summary-row{gap:8px}
+ .calendar-month-value{font-size:19px}
+ .calendar-display-control{width:42%}
  header{padding:12px}
  .brand{font-size:14px}
 }
@@ -196,15 +203,99 @@ textarea{min-height:85px;resize:vertical}
  .date-picker-box{margin:5vh auto;padding:14px}
  .picker-calendar{gap:3px}
  .picker-day{font-size:12px;border-radius:6px}
+ .calendar-summary-row{flex-direction:column}
+ .calendar-display-control{width:100%}
 }
+
+/* EAJ 2.0 — modern modular workspace */
+:root{
+ --bg:#0b1020;--panel:#121a2d;--panel2:#1a2540;--text:#eef2ff;--muted:#9aa8c4;
+ --border:#2a3858;--accent:#9b8cff;--green:#42d6a0;--red:#ff7188;--input:#10182b;
+ --gold:#d7b879;--shadow:0 14px 38px rgba(0,0,0,.20);--radius:18px;
+}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 18% -10%,rgba(115,96,210,.14),transparent 38%),var(--bg);letter-spacing:.005em}
+body.light{--bg:#f3f5fb;--panel:#fff;--panel2:#edf0f8;--text:#202942;--muted:#687591;--border:#dce2ef;--accent:#715be0;--green:#138b67;--red:#d94d68;--input:#f7f8fc;--shadow:0 12px 30px rgba(38,48,82,.08)}
+header{background:rgba(15,22,40,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:16px clamp(14px,3vw,30px);box-shadow:0 8px 30px rgba(0,0,0,.12)}
+body.light header{background:rgba(255,255,255,.88)}
+.brand{font-size:17px;letter-spacing:.02em;font-weight:750}.brand-subtitle{font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+main{max-width:1440px;padding:clamp(14px,2.5vw,30px)}
+.btn{border-radius:11px;padding:10px 14px;transition:transform .16s,border-color .16s,background .16s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}.btn.primary{box-shadow:0 7px 20px color-mix(in srgb,var(--accent) 25%,transparent)}
+.panel,.metric,.account-card{border-radius:var(--radius);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--border) 80%,transparent)}
+.panel{padding:clamp(15px,2vw,22px)}.metric{padding:17px 18px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;width:90px;height:90px;right:-40px;top:-42px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,transparent);filter:blur(2px)}
+.metric .value{font-size:clamp(21px,2.2vw,28px);letter-spacing:-.035em}.metrics{gap:14px;margin:0}
+.toolbar{margin-bottom:16px}.toolbar h2{font-size:20px;letter-spacing:-.025em}.small{line-height:1.5}
+#homePage>.toolbar{padding:8px 2px 4px}#homePage>.toolbar h2{font-size:25px}
+.categories{gap:14px}.categories>.panel{background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel2) 28%,var(--panel)));}
+.account-card{background:var(--panel2);box-shadow:none;border-radius:13px;padding:14px}.account-card:hover{box-shadow:0 8px 22px rgba(0,0,0,.13)}
+.calendar-grid{gap:7px}.day{min-height:72px;border-radius:11px;background:var(--calendar-neutral,var(--panel2));border-color:transparent;padding:8px;transition:transform .15s,filter .15s;}
+.day:hover{filter:brightness(1.1);transform:translateY(-1px)}.day.profit{background:var(--calendar-win,#174b42);border:1px solid color-mix(in srgb,var(--calendar-win,#174b42) 75%,white 10%)}
+.day.loss{background:var(--calendar-loss,#552638);border:1px solid color-mix(in srgb,var(--calendar-loss,#552638) 75%,white 10%)}.day.break-even{background:color-mix(in srgb,var(--accent) 18%,var(--panel2));border-color:var(--accent)}
+.day.selected{outline:2px solid var(--accent);outline-offset:1px}.day .amount{font-size:10px;line-height:1.3;color:inherit;opacity:.9}
+.calendar-month-summary{border-radius:14px;background:linear-gradient(135deg,var(--panel2),color-mix(in srgb,var(--panel2) 65%,var(--accent) 8%));padding:15px}
+.calendar-month-value{font-size:clamp(21px,2.4vw,28px);letter-spacing:-.035em}
+.section{margin-top:20px}.trade-row{padding:14px 12px;border-radius:10px}.trade-row:hover{background:var(--panel2)}
+.drawer-content{background:var(--panel);border-right:1px solid var(--border);box-shadow:var(--shadow);width:min(370px,90vw);flex-basis:min(370px,90vw)}
+.drawer-content>button{border-radius:12px}.modal-box,.date-picker-box{border-radius:20px;box-shadow:var(--shadow)}
+input,select,textarea,.date-display{border-radius:11px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dashboard-section{position:relative;min-width:0}.dashboard-section[hidden]{display:none!important}.dashboard-section.editing{outline:1px dashed var(--accent);outline-offset:8px;border-radius:14px}.section-tools{display:none;align-items:center;gap:6px;margin:0 0 8px auto;width:max-content}.dashboard-section.editing .section-tools{display:flex}.section-tools .btn{padding:5px 9px;font-size:11px}.edit-hint{display:none;color:var(--accent);font-size:11px;margin-left:8px}.dashboard-section.editing .edit-hint{display:inline}
+.identity-edit{display:grid;gap:10px}.identity-preview{padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--panel2)}.studio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.color-field{display:flex;align-items:center;gap:9px;padding:9px;flex-wrap:wrap}.color-field span{flex:1 0 100%;font-size:11px;color:var(--muted)}.color-field input[type=text]{flex:1;min-width:80px;background:var(--panel2);border:1px solid var(--border);border-radius:11px}.color-field input[type=color]{width:42px;height:36px;padding:2px;border:0;background:transparent}.color-field input[type=text]{padding:8px;min-width:0}.studio-card{padding:13px;border:1px solid var(--border);border-radius:14px;margin-top:12px}.studio-card h3{margin-bottom:10px}.layout-option{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--border);border-radius:11px;margin:7px 0}.layout-option label{font-size:13px;color:var(--text);margin:0}
+@media(max-width:750px){.day{min-height:60px;padding:6px}.day .amount{font-size:9px}.metrics{gap:9px}.brand{font-size:14px}.brand-subtitle{font-size:9px}}
+@media(max-width:430px){.studio-grid{grid-template-columns:1fr}.calendar-grid{gap:4px}.day{min-height:51px;padding:4px;border-radius:8px}}
+
+
+/* Version 2.0 approved Obsidian Champagne dashboard */
+:root{--bg:#202220;--panel:#2b2d2a;--panel2:#353733;--text:#f0eadf;--muted:#b8b2a7;--border:#514b40;--accent:#c6a466;--green:#68bd91;--red:#c87575;--calendar-win:#29483a;--calendar-loss:#563735;--calendar-neutral:#383a36;--surface-alpha:89%;--surface-blur:7.8px;--surface-matte:.78;--gold-soft:#d4b77f;--shadow:0 12px 32px rgba(0,0,0,.22)}
+body{background:radial-gradient(ellipse at 80% 0%,rgba(160,132,85,.075),transparent 34%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.005em}
+header{margin-left:208px;background:rgba(35,37,34,.94);border-bottom:1px solid rgba(198,164,102,.20);backdrop-filter:blur(var(--surface-blur));padding:13px 25px;min-height:70px}
+main{max-width:none;margin:0 0 0 208px;padding:25px clamp(16px,2vw,32px) 40px}
+.app-sidebar{position:fixed;z-index:8;inset:0 auto 0 0;width:208px;background:linear-gradient(180deg,#252724 0%,#1d1f1d 100%);border-right:1px solid rgba(198,164,102,.28);display:flex;flex-direction:column;padding:18px 12px 16px;box-shadow:8px 0 28px rgba(0,0,0,.16)}
+.sidebar-brand{height:164px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-bottom:1px solid rgba(198,164,102,.17);color:#d7bd8b;text-align:center;font-size:12px;line-height:1.25;letter-spacing:.12em;font-weight:700}
+.sidebar-brand img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 2px 7px rgba(198,164,102,.18))}
+.sidebar-nav{display:flex;flex-direction:column;gap:7px;margin-top:20px}.sidebar-nav button{display:flex;align-items:center;gap:13px;width:100%;border:1px solid transparent;border-radius:12px;background:transparent;color:#d5d1c8;text-align:left;padding:12px 13px;font-size:13px}.sidebar-nav button span{width:22px;text-align:center;color:#c9a76b;font-size:19px}.sidebar-nav button.selected,.sidebar-nav button:hover{background:linear-gradient(110deg,rgba(198,164,102,.23),rgba(198,164,102,.07));border-color:rgba(198,164,102,.48);color:#f3dfb7;box-shadow:inset 0 0 0 1px rgba(198,164,102,.07)}
+.sidebar-footer{margin-top:auto;border-top:1px solid rgba(198,164,102,.18);padding:18px 8px 6px;text-align:center;color:#d9c18f;font-size:12px;line-height:1.5}.sidebar-infinity{font-size:42px;line-height:1.1;margin-bottom:8px}.sidebar-footer small{display:block;color:#9e988c;margin-top:12px;font-size:10px;letter-spacing:.1em}
+.dashboard-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:3px 0 19px}.dashboard-toolbar h1{font-size:25px;margin:3px 0 4px;letter-spacing:-.03em}.eyebrow,.panel-kicker{font-size:9px;letter-spacing:.17em;color:#c7a76e;font-weight:700;margin-bottom:5px}.dashboard-controls{display:flex;align-items:center;gap:9px}.dashboard-controls select{width:165px}.dashboard-controls .btn{white-space:nowrap}
+.btn{background:rgba(51,53,49,.92);border-color:rgba(198,164,102,.18);border-radius:10px}.btn.primary{background:linear-gradient(135deg,#c9a66c,#a9824c);border-color:#c9a66c;color:#201e19;box-shadow:0 4px 12px rgba(0,0,0,.15)}.btn:hover{border-color:rgba(215,184,121,.62)}select,input,textarea,.date-display{background:rgba(31,33,30,.82);border-color:rgba(198,164,102,.2);border-radius:10px}
+.panel,.metric,.account-card{background:color-mix(in srgb,var(--panel) var(--surface-alpha),transparent);backdrop-filter:blur(var(--surface-blur)) saturate(var(--surface-saturation));-webkit-backdrop-filter:blur(var(--surface-blur)) saturate(var(--surface-saturation));border:1px solid rgba(198,164,102,.20);border-radius:16px;box-shadow:var(--shadow)}.panel{padding:17px}.metric{position:relative;overflow:hidden;padding:17px 18px;min-height:118px}.metric:after{content:"";position:absolute;right:-42px;top:-48px;width:112px;height:112px;border-radius:50%;border:1px solid rgba(198,164,102,.10);background:radial-gradient(circle,rgba(198,164,102,.07),transparent 70%);pointer-events:none}.metric .value{font-size:clamp(22px,2vw,29px);letter-spacing:-.035em;margin-top:8px}.metric-icon{float:right;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(198,164,102,.27);border-radius:50%;color:#d5b477;background:rgba(198,164,102,.08);font-size:21px}.metric-foot{font-size:10px;color:var(--muted);margin-top:7px}.metrics{gap:13px;margin-bottom:17px}
+.dashboard-main-grid{display:grid;grid-template-columns:minmax(270px,1.05fr) minmax(370px,1.65fr) minmax(260px,.95fr);gap:14px;align-items:stretch}.dashboard-bottom-grid{display:grid;grid-template-columns:minmax(250px,1.25fr) minmax(220px,.85fr) minmax(300px,1.45fr);gap:14px;margin-top:14px;align-items:stretch}.dashboard-section{min-width:0}.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:13px}.panel-heading h2{font-size:16px;margin:0;letter-spacing:-.02em}.panel-kicker{margin-bottom:3px}.calendar-panel,.equity-panel,.overview-panel{min-height:410px}.calendar-nav{display:flex;gap:5px;align-items:center}.icon-btn{padding:7px 11px}.month-select{padding:7px 9px;font-size:11px}.calendar-summary-row{margin:8px 0 12px;gap:8px}.calendar-month-summary{background:rgba(20,22,20,.28);border-color:rgba(198,164,102,.14);border-radius:11px;padding:10px}.calendar-month-value{font-size:20px}.calendar-display-control{width:104px}.calendar-display-control select{padding:8px;font-size:11px}.calendar-grid{gap:5px}.day-label{font-size:10px;padding:4px 0}.day{min-height:43px;padding:5px;border-radius:8px;background:rgba(20,22,20,.26);border:1px solid rgba(255,255,255,.035);font-size:11px}.day.profit{background:rgba(48,91,68,.60);border:1px solid rgba(104,189,145,.20);border-bottom:1px solid rgba(104,189,145,.34)}.day.loss{background:rgba(105,57,53,.55);border:1px solid rgba(200,117,117,.20);border-bottom:1px solid rgba(200,117,117,.34)}.day.selected{outline:2px solid #c6a466}.day .amount{font-size:8px;margin-top:4px}.calendar-panel #dayDetails{max-height:110px;overflow:auto;margin-top:10px}.calendar-panel .section{margin-top:10px}
+.range-pills{display:flex;gap:2px;background:rgba(17,19,17,.35);border:1px solid rgba(198,164,102,.14);padding:3px;border-radius:20px}.range-pills button{border:0;background:transparent;color:var(--muted);font-size:10px;padding:5px 8px;border-radius:14px}.range-pills button.active{background:#b9945d;color:#211e18}.equity-headline{display:flex;align-items:baseline;gap:12px;margin:3px 0 8px}.equity-headline strong{font-size:25px;letter-spacing:-.035em}.positive{color:#72c99a!important}.negative{color:#d4847d!important}.dashboard-chart{width:100%;display:block}.equity-chart{height:250px}.chart-axis-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:9px;margin-top:0}.chart-legend{display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-top:11px}.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}.gold-dot{background:#c9a66c}
+.overview-balance{display:flex;align-items:center;gap:12px;margin:10px 0 16px}.overview-ring{--ring-value:0%;width:104px;height:104px;flex:0 0 104px;border-radius:50%;background:conic-gradient(#c9a66c var(--ring-value),rgba(198,164,102,.14) 0);display:grid;place-items:center;position:relative}.overview-ring:before{content:"";position:absolute;inset:7px;background:#292b28;border-radius:50%;border:1px solid rgba(198,164,102,.16)}.overview-ring>div{position:relative;text-align:center;display:flex;flex-direction:column;gap:2px}.overview-ring strong{font-size:22px}.overview-ring span{font-size:9px;color:var(--muted)}.balance-stack{display:flex;flex-direction:column;gap:3px;min-width:0}.balance-stack strong{font-size:18px;margin-bottom:5px;overflow-wrap:anywhere}.balance-stack .small{font-size:10px}.overview-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.overview-mini-grid>div{padding:9px;background:rgba(16,18,16,.32);border:1px solid rgba(198,164,102,.11);border-radius:9px;min-width:0}.overview-mini-grid span{display:block;color:var(--muted);font-size:9px}.overview-mini-grid strong{display:block;font-size:14px;margin-top:4px;overflow-wrap:anywhere}.overview-subhead{font-size:9px;letter-spacing:.13em;color:#d0b477;font-weight:700;margin:16px 0 7px}.overview-account-row{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:5px;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(198,164,102,.10);font-size:10px;cursor:pointer}.overview-account-row strong{font-size:10px}.overview-account-row b{color:#c6a466}.overview-metrics>div{display:flex;justify-content:space-between;gap:7px;padding:6px 1px;border-bottom:1px solid rgba(198,164,102,.09);font-size:10px}.overview-metrics span{color:var(--muted)}
+.compact-chart{height:145px}.account-performance-wrap{display:flex;align-items:center;gap:10px}.donut-chart{width:115px;height:115px;flex:0 0 115px}.donut-legend{min-width:0;flex:1}.donut-legend>div{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:9px;margin:9px 0}.donut-legend i{width:7px;height:7px;border-radius:50%}.donut-legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.donut-legend strong{font-size:9px}.account-panel-link{margin-top:14px;color:#d0b477;cursor:pointer}.account-directory{margin-top:14px}.account-directory .categories{grid-template-columns:repeat(3,minmax(0,1fr))}.recent-panel #recentTrades{max-height:190px;overflow:auto}.recent-panel .trade-row{padding:9px 6px;font-size:11px}.recent-panel .trade-row .small{font-size:9px}
+.dashboard-section.editing{outline:1px dashed #c6a466;outline-offset:5px}.dashboard-main-grid>.size-wide,.dashboard-bottom-grid>.size-wide{grid-column:span 2}.dashboard-section.size-compact{min-height:250px}.dashboard-section.size-compact .dashboard-chart{height:125px}.dashboard-section.size-compact .calendar-grid .day{min-height:34px}.section-tools{background:#272925;border-radius:8px;padding:3px}.studio-card{background:rgba(15,17,15,.20)}.surface-slider-row{display:flex;justify-content:space-between;align-items:center;margin:12px 0 3px;font-size:12px}.surface-slider-row strong{color:#d4b77f}.surface-controls input[type=range]{padding:0;accent-color:#c6a466;background:transparent;border:0}.studio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#accountPage .panel,#archivedPage .panel{margin-top:13px}.chart{background:rgba(18,20,18,.32)}
+@media(max-width:1250px){.dashboard-main-grid{grid-template-columns:minmax(250px,1fr) minmax(340px,1.45fr)}.overview-panel{grid-column:1/-1;min-height:0}.overview-balance{max-width:380px}.overview-account-list,.overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.overview-subhead{grid-column:1/-1}}
+@media(max-width:900px){.app-sidebar{width:70px;padding:12px 7px}.sidebar-brand{height:90px}.sidebar-brand img{width:42px;height:42px}.sidebar-brand div,.sidebar-nav button{font-size:0}.sidebar-nav button{justify-content:center;padding:11px 5px}.sidebar-nav button span{font-size:20px}.sidebar-footer{font-size:0;padding:10px 0}.sidebar-footer small{font-size:8px}.sidebar-infinity{font-size:30px}header{margin-left:70px}main{margin-left:70px}.dashboard-main-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.dashboard-bottom-grid{grid-template-columns:1fr 1fr}.recent-panel{grid-column:1/-1}}
+@media(max-width:650px){.dashboard-main-grid>.size-wide,.dashboard-bottom-grid>.size-wide{grid-column:auto}.account-directory .categories{grid-template-columns:1fr}.dashboard-toolbar{align-items:flex-start;flex-direction:column}.dashboard-controls{width:100%;flex-wrap:wrap}.dashboard-controls select{flex:1;min-width:120px}.dashboard-main-grid,.dashboard-bottom-grid{grid-template-columns:1fr}.overview-panel,.recent-panel{grid-column:auto}.calendar-panel,.equity-panel,.overview-panel{min-height:0}.overview-account-list,.overview-metrics{grid-template-columns:1fr}.equity-chart{height:210px}.dashboard-toolbar h1{font-size:22px}.range-pills button{padding:5px 7px}}
+@media(max-width:430px){.app-sidebar{width:56px}.sidebar-brand{height:75px}.sidebar-brand img{width:36px;height:36px}.sidebar-nav{margin-top:13px}.sidebar-nav button{padding:9px 3px}header{margin-left:56px;padding:10px}main{margin-left:56px;padding:12px}.dashboard-controls .btn{padding:9px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:12px;min-height:105px}.metric-icon{width:30px;height:30px}.metric .value{font-size:20px}.calendar-panel{padding:12px}.calendar-nav{gap:2px}.day{min-height:39px}.overview-ring{width:88px;height:88px;flex-basis:88px}.overview-ring:before{inset:6px}.balance-stack strong{font-size:15px}}
+
+
+/* Sidebar behavior update: use a collapsible hamburger drawer on every screen */
+.app-sidebar{display:none!important}
+header,main{margin-left:0!important}
+header{padding-left:clamp(12px,2vw,25px)}
+main{padding-left:clamp(12px,2vw,32px)}
+.drawer{z-index:1000;background:rgba(8,9,8,.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.drawer.open{display:flex;align-items:stretch;justify-content:flex-start}
+.drawer-content{width:min(350px,88vw);max-width:350px;flex:0 0 min(350px,88vw);height:100dvh;max-height:100dvh;padding:20px;overflow-y:auto;background:rgba(38,40,36,.98);border-right:1px solid rgba(198,164,102,.26);box-shadow:18px 0 42px rgba(0,0,0,.38)}
+.drawer-content .toolbar{position:sticky;top:-20px;z-index:2;padding:10px 0;background:rgba(38,40,36,.97);backdrop-filter:blur(8px)}
+.drawer-content>button{display:block;width:100%;margin:9px 0;text-align:left}
+body.drawer-open{overflow:hidden}
+@media(max-width:900px){header,main{margin-left:0!important}}
+@media(max-width:430px){header,main{margin-left:0!important;padding-left:12px!important}}
+
 </style>
 </head>
 <body>
+<aside class="app-sidebar">
+ <div class="sidebar-brand"><img src="icons/icon-192.png" alt="Eternal Abundance Journal logo"><div>ETERNAL<br>ABUNDANCE<br>JOURNAL</div></div>
+ <nav class="sidebar-nav"><button class="selected" onclick="showHome();window.scrollTo(0,0)"><span>⌂</span>Dashboard</button><button onclick="showHome();document.getElementById('section-daily').scrollIntoView({behavior:'smooth'})"><span>▥</span>Analytics</button><button onclick="showHome();document.getElementById('section-calendar').scrollIntoView({behavior:'smooth'})"><span>▦</span>Calendar</button><button onclick="showHome();document.getElementById('section-recent').scrollIntoView({behavior:'smooth'})"><span>⇄</span>Trade History</button><button onclick="showAccounts()"><span>▣</span>Accounts</button><button onclick="toggleMenu();document.getElementById('appearanceAnchor').scrollIntoView({behavior:'smooth'})"><span>◉</span>Appearance</button><button onclick="toggleMenu()"><span>⚙</span>Settings</button></nav>
+ <div class="sidebar-footer"><div class="sidebar-infinity">∞</div><div>Trade with purpose.<br>Grow in abundance.</div><small>VERSION 2.0</small></div>
+</aside>
 
 <header>
  <div class="actions">
   <button class="btn" onclick="toggleMenu()">☰</button>
-  <div class="brand">Eternal Abundance Journal</div>
+  <div><div class="brand" id="journalBrand">Eternal Abundance Journal</div><div class="brand-subtitle" id="journalSubtitle">TRADING PERFORMANCE WORKSPACE</div></div>
  </div>
  <div class="actions">
   <button class="btn primary" onclick="openTrade()">＋ Add Trade</button>
@@ -213,44 +304,52 @@ textarea{min-height:85px;resize:vertical}
 
 <main>
  <section id="homePage">
-  <div class="toolbar">
-   <div><h2>Dashboard</h2><div class="small">Your overall trading performance</div></div>
-   <div style="width:190px">
-    <select id="accountFilter" onchange="renderHome()">
-     <option value="all">All Accounts</option>
-    </select>
+  <div class="dashboard-toolbar">
+   <div><div class="eyebrow">TRADING WORKSPACE</div><h1>Dashboard</h1><div class="small">Your trading performance at a glance</div></div>
+   <div class="dashboard-controls">
+    <select id="accountFilter" onchange="renderHome()"><option value="all">All Accounts</option></select>
+    <button class="btn primary" onclick="openTrade()">＋ Add Trade</button>
    </div>
   </div>
 
-  <div class="metrics">
-   <div class="metric"><div class="muted">Overall Net P&L</div><div class="value" id="overallNet">$0.00</div></div>
-   <div class="metric"><div class="muted">Win Rate</div><div class="value" id="overallWin">0%</div></div>
-   <div class="metric"><div class="muted">Total Trades</div><div class="value" id="overallCount">0</div></div>
-   <div class="metric"><div class="muted">Profit Factor</div><div class="value" id="overallPF">—</div></div>
+  <div class="metrics dashboard-section" id="section-metrics" data-section="metrics">
+   <div class="metric metric-pnl"><div class="metric-icon">◈</div><div class="muted">Total P&amp;L</div><div class="value" id="overallNet">$0.00</div><div class="metric-foot" id="metricPnlFoot">Net recorded performance</div></div>
+   <div class="metric"><div class="metric-icon">◎</div><div class="muted">Win Rate</div><div class="value" id="overallWin">0%</div><div class="metric-foot" id="metricWinFoot">Winning trades</div></div>
+   <div class="metric"><div class="metric-icon">↗</div><div class="muted">Profit Factor</div><div class="value" id="overallPF">—</div><div class="metric-foot">Gross profit ÷ gross loss</div></div>
+   <div class="metric"><div class="metric-icon">▥</div><div class="muted">Total Trades</div><div class="value" id="overallCount">0</div><div class="metric-foot">Recorded closed trades</div></div>
   </div>
 
-  <section class="panel">
-   <div class="toolbar">
-    <div><h2>Trading Calendar</h2><div class="small">Green: profit · Red: loss · Gray: no trades</div></div>
-    <div class="actions">
-     <button class="btn" onclick="changeMonth(-1)">‹</button>
-     <strong id="monthLabel"></strong>
-     <button class="btn" onclick="changeMonth(1)">›</button>
-    </div>
-   </div>
-   <div class="calendar-grid" id="calendar"></div>
-   <div id="dayDetails" class="section small muted">Select a date to view trades.</div>
-  </section>
+  <div class="dashboard-main-grid">
+   <section class="panel dashboard-section calendar-panel" id="section-calendar" data-section="calendar">
+    <div class="panel-heading"><div><div class="panel-kicker">ACTIVITY</div><h2>Trading Calendar</h2></div><div class="calendar-nav"><button class="btn icon-btn" onclick="changeMonth(-1)">‹</button><button class="btn month-select" type="button" onclick="openMonthPicker()"><strong id="monthLabel"></strong>⌄</button><button class="btn icon-btn" onclick="changeMonth(1)">›</button></div></div>
+    <div class="calendar-summary-row"><div class="calendar-month-summary"><div class="small">Monthly Net P&amp;L</div><div id="calendarMonthlyValue" class="calendar-month-value">$0.00</div><div id="calendarMonthlyMeta" class="small">0 trades · 0 accounts</div></div><div class="calendar-display-control"><label class="small" for="calendarInlineDisplaySelect">Display</label><select id="calendarInlineDisplaySelect" onchange="setDisplaySetting('calendar',this.value)"></select></div></div>
+    <div class="calendar-grid" id="calendar"></div>
+    <div id="dayDetails" class="section small muted">Select a date to view trades.</div>
+   </section>
 
-  <section class="section">
-   <h2>Trading Accounts</h2>
-   <div class="categories" id="categories"></div>
-  </section>
+   <section class="panel dashboard-section equity-panel" id="section-equity" data-section="equity">
+    <div class="panel-heading"><div><div class="panel-kicker">GROWTH &amp; PERFORMANCE</div><h2>Equity Curve</h2></div><div class="range-pills"><button class="active" onclick="setEquityRange('all',this)">ALL</button><button onclick="setEquityRange('1m',this)">1M</button><button onclick="setEquityRange('3m',this)">3M</button><button onclick="setEquityRange('6m',this)">6M</button><button onclick="setEquityRange('1y',this)">1Y</button></div></div>
+    <div class="equity-headline"><strong id="dashboardEquityValue">$0.00</strong><span id="dashboardEquityChange">—</span></div>
+    <canvas id="dashboardEquityChart" class="dashboard-chart equity-chart" aria-label="Overall account equity curve"></canvas>
+    <div class="chart-axis-labels"><span id="equityStartLabel">Start</span><span id="equityMiddleLabel">Trade history</span><span id="equityEndLabel">Latest</span></div>
+    <div class="chart-legend"><span><i class="legend-dot gold-dot"></i>Account equity</span><span class="muted" id="equityTradeCount">0 trades</span></div>
+   </section>
 
-  <section class="section panel">
-   <h2>Recent Trades</h2>
-   <div id="recentTrades" class="small muted">No trades recorded yet.</div>
-  </section>
+   <aside class="panel dashboard-section overview-panel" id="section-overview" data-section="overview">
+    <div class="panel-heading"><div><div class="panel-kicker">PORTFOLIO</div><h2>Account Overview</h2></div></div>
+    <div class="overview-balance"><div class="overview-ring" id="overviewWinRing"><div><strong id="overviewWinRate">0%</strong><span>Win rate</span></div></div><div class="balance-stack"><div class="small">Total Balance</div><strong id="overviewBalance">$0.00</strong><div class="small">Total Equity</div><strong id="overviewEquity">$0.00</strong></div></div>
+    <div class="overview-mini-grid"><div><span>Today's P&amp;L</span><strong id="overviewToday">$0.00</strong></div><div><span>This Week</span><strong id="overviewWeek">$0.00</strong></div></div>
+    <div class="overview-subhead">ACCOUNT BALANCES</div><div id="overviewAccounts" class="overview-account-list"></div>
+    <div class="overview-subhead">PERFORMANCE METRICS</div><div class="overview-metrics"><div><span>Profit Factor</span><strong id="overviewPF">—</strong></div><div><span>Max Drawdown</span><strong id="overviewDD">—</strong></div><div><span>Average Trade</span><strong id="overviewAvg">$0.00</strong></div><div><span>Total Trades</span><strong id="overviewTrades">0</strong></div></div>
+   </aside>
+  </div>
+
+  <div class="dashboard-bottom-grid">
+   <section class="panel dashboard-section" id="section-daily" data-section="daily"><div class="panel-heading"><div><div class="panel-kicker">DAILY RESULTS</div><h2>Performance by Day</h2></div></div><canvas id="dailyPerformanceChart" class="dashboard-chart compact-chart"></canvas><div class="chart-legend"><span><i class="legend-dot gold-dot"></i>Daily net P&amp;L</span></div></section>
+   <section class="panel dashboard-section" id="section-accounts" data-section="accounts"><div class="panel-heading"><div><div class="panel-kicker">DISTRIBUTION</div><h2>Account Performance</h2></div></div><div class="account-performance-wrap"><canvas id="accountPerformanceChart" class="donut-chart"></canvas><div id="accountPerformanceLegend" class="donut-legend"></div></div><div class="small account-panel-link" onclick="showAccounts()">Manage accounts →</div></section>
+   <section class="panel dashboard-section recent-panel" id="section-recent" data-section="recent"><div class="panel-heading"><div><div class="panel-kicker">LATEST ACTIVITY</div><h2>Recent Trades</h2></div><span class="small" id="recentTradeCount"></span></div><div id="recentTrades" class="small muted">No trades recorded yet.</div></section>
+  </div>
+  <section class="section dashboard-section panel account-directory" id="section-account-list" data-section="account-list"><div class="panel-heading"><div><div class="panel-kicker">YOUR ACCOUNTS</div><h2>Accounts by Category</h2></div></div><div class="categories" id="categories"></div></section>
  </section>
 
  <section id="archivedPage" style="display:none">
@@ -342,6 +441,7 @@ textarea{min-height:85px;resize:vertical}
    <div class="cloud-status" id="cloudSyncMessage">Signed in. Preparing sync…</div>
   </div>
  </section>
+  <button class="btn" type="button" onclick="enterDashboardEditMode()">✦ Edit Dashboard</button>
   <button class="btn" onclick="toggleSettings()">⚙ Settings</button>
   <button class="btn" onclick="openAddAccount()">＋ Add Account</button>
   <button class="btn" onclick="openTrade()">＋ Add Trade</button>
@@ -354,6 +454,44 @@ textarea{min-height:85px;resize:vertical}
     <option value="dark">Dark</option>
     <option value="light">Light</option>
    </select>
+   <div class="studio-card">
+    <h3>Journal Identity</h3>
+    <div class="identity-edit">
+     <div class="field"><label for="journalNameInput">Journal name</label><input id="journalNameInput" maxlength="48" placeholder="My Trading Journal" oninput="updateIdentityPreview()"></div>
+     <div class="field"><label for="journalSubtitleInput">Subtitle</label><input id="journalSubtitleInput" maxlength="72" placeholder="Trading performance workspace" oninput="updateIdentityPreview()"></div>
+     <div class="identity-preview"><strong id="identityPreviewName">Eternal Abundance Journal</strong><div class="small" id="identityPreviewSubtitle">TRADING PERFORMANCE WORKSPACE</div></div>
+     <button class="btn primary" type="button" onclick="saveIdentity()">Save Journal Identity</button>
+    </div>
+   </div>
+   <div class="studio-card">
+    <h3>Dashboard Builder</h3>
+    <div class="small">Turn on edit mode to move sections up or down. You can also hide sections you do not need.</div>
+    <button class="btn" type="button" onclick="toggleDashboardEdit();toggleMenu()">✦ Enter Dashboard Edit Mode</button>
+    <div id="sectionVisibilitySettings"></div>
+    <div class="field"><label for="layoutProfileName">Save current layout as</label><input id="layoutProfileName" maxlength="32" placeholder="e.g. Daily Trading"></div>
+    <button class="btn primary" type="button" onclick="saveLayoutProfile()">Save Layout Profile</button>
+    <div class="field"><label for="layoutProfileSelect">Saved layouts</label><select id="layoutProfileSelect"><option value="">Choose a saved layout</option></select></div>
+    <div class="actions"><button class="btn" type="button" onclick="applyLayoutProfile()">Load Layout</button><button class="btn" type="button" onclick="deleteLayoutProfile()">Delete</button></div>
+    <button class="btn" type="button" onclick="resetDashboardLayout()">Reset Dashboard Layout</button>
+   </div>
+   <div class="studio-card" id="appearanceAnchor">
+    <h3>Appearance & Color Studio</h3>
+    <label class="small" for="themePreset">Color preset</label>
+    <select id="themePreset" onchange="applyThemePreset(this.value)">
+     <option value="gold" selected>Obsidian Champagne Gold</option><option value="midnight">Midnight Violet</option><option value="emerald">Emerald Focus</option><option value="ocean">Deep Ocean</option><option value="custom">Custom</option>
+    </select>
+    <div class="studio-grid" id="colorStudioFields"></div>
+    <div class="studio-card surface-controls">
+     <h3>Glass & Surface Finish</h3>
+     <div class="surface-slider-row"><label for="transparencySlider">Transparency</label><strong id="transparencyValue">24%</strong></div>
+     <input id="transparencySlider" type="range" min="0" max="70" value="24" oninput="setSurfaceSetting('transparency',this.value)">
+     <div class="surface-slider-row"><label for="matteSlider">Matte finish</label><strong id="matteValue">78%</strong></div>
+     <input id="matteSlider" type="range" min="0" max="100" value="78" oninput="setSurfaceSetting('matte',this.value)">
+     <div class="small">Transparency controls how much of the background shows through. Matte controls the softened, frosted surface treatment.</div>
+    </div>
+    <div class="small" style="margin-top:8px">Changes preview immediately and save automatically.</div>
+    <button class="btn" type="button" onclick="resetAppearance()">Restore Default Appearance</button><button class="btn" type="button" onclick="restoreDefaultWorkspace()">Restore All Defaults</button>
+   </div>
    <div class="section privacy-settings">
     <h3><span class="privacy-heart">♥</span> Privacy & Display</h3>
     <div class="small" style="margin-bottom:12px">Choose what financial figures are visible. Dollar amounts are shown by default. These preferences sync with your cloud journal.</div>
@@ -477,6 +615,14 @@ textarea{min-height:85px;resize:vertical}
  </div>
 </div>
 
+<div class="modal" id="monthPickerModal" onclick="if(event.target===this)closeMonthPicker()">
+ <div class="date-picker-box">
+  <div class="toolbar"><h2>Jump to a Month</h2><button class="btn" onclick="closeMonthPicker()">✕</button></div>
+  <div class="field"><label for="monthPickerInput">Choose month and year</label><input type="month" id="monthPickerInput"></div>
+  <div class="form-actions"><button class="btn" onclick="closeMonthPicker()">Cancel</button><button class="btn primary" onclick="applyMonthPicker()">Go to Month</button></div>
+ </div>
+</div>
+
 <!-- Fully custom calendar and time popup -->
 <div class="modal" id="dateTimePickerModal" onclick="if(event.target===this)cancelDateTimePicker()">
  <div class="date-picker-box">
@@ -558,6 +704,49 @@ function readDisplaySettings(){
  return {overall:saved.overall||"dollars",calendar:saved.calendar||"dollars",categories:{...(saved.categories||{})},accounts:{...(saved.accounts||{})}};
 }
 let displaySettings=readDisplaySettings();
+const DEFAULT_APPEARANCE={bg:'#202220',panel:'#2b2d2a',panel2:'#353733',text:'#f0eadf',muted:'#b8b2a7',border:'#514b40',accent:'#c6a466',green:'#68bd91',red:'#c87575',win:'#29483a',loss:'#563735',neutral:'#383a36',transparency:24,matte:78};
+const PRESETS={
+ midnight:{...DEFAULT_APPEARANCE,bg:'#0b1020',panel:'#121a2d',panel2:'#1a2540',accent:'#9b8cff',green:'#42d6a0',red:'#ff7188',win:'#174b42',loss:'#552638',neutral:'#1a2540'},
+ emerald:{...DEFAULT_APPEARANCE,bg:'#091713',panel:'#10231e',panel2:'#18352c',accent:'#54d6a2',green:'#5de0ad',win:'#174b3c',loss:'#5b2936',neutral:'#18352c'},
+ ocean:{...DEFAULT_APPEARANCE,bg:'#081521',panel:'#102538',panel2:'#18364c',accent:'#55bce8',green:'#4bd4b0',win:'#145047',loss:'#592c45',neutral:'#18364c'},
+ gold:{...DEFAULT_APPEARANCE},
+};
+function readCustomization(){const d=load('eaj_customization',{});let appearance={...DEFAULT_APPEARANCE,...(d.appearance||{})};if(d.appearance?.bg==='#0b1020'&&d.appearance?.accent==='#9b8cff')appearance={...DEFAULT_APPEARANCE};return {name:d.name||'Eternal Abundance Journal',subtitle:d.subtitle??'TRADING PERFORMANCE WORKSPACE',appearance,layout:Array.isArray(d.layout)?(JSON.stringify(d.layout)===JSON.stringify(['metrics','calendar','accounts','recent'])?['metrics','calendar','equity','overview','daily','accounts','recent','account-list']:[...d.layout,...['equity','overview','daily','account-list'].filter(id=>!d.layout.includes(id))]):['metrics','calendar','equity','overview','daily','accounts','recent','account-list'],hidden:Array.isArray(d.hidden)?d.hidden:[],profiles:d.profiles&&typeof d.profiles==='object'?d.profiles:{},sizes:d.sizes&&typeof d.sizes==='object'?d.sizes:{}};}
+let customization=readCustomization();
+const SECTION_NAMES={metrics:'Performance Overview',calendar:'Trading Calendar',equity:'Equity Curve',overview:'Account Overview',daily:'Performance by Day',accounts:'Account Performance',recent:'Recent Trades','account-list':'Accounts by Category'};
+function saveCustomization(sync=true){localStorage.setItem('eaj_customization',JSON.stringify(customization));if(sync&&cloudUser&&cloudReady){cloudLocalDirty=true;clearTimeout(cloudSaveTimer);setCloudStatus('Workspace preferences saved. Cloud sync pending…');cloudSaveTimer=setTimeout(pushCloudData,800);}}
+function applyCustomization(){
+ document.title=customization.name||'Trading Journal';
+ const brand=$('journalBrand'),sub=$('journalSubtitle');if(brand)brand.textContent=customization.name;if(sub){sub.textContent=customization.subtitle;sub.style.display=customization.subtitle?'block':'none';}
+ const a=customization.appearance;const root=document.body;const map={bg:'--bg',panel:'--panel',panel2:'--panel2',text:'--text',muted:'--muted',border:'--border',accent:'--accent',green:'--green',red:'--red',win:'--calendar-win',loss:'--calendar-loss',neutral:'--calendar-neutral'};Object.entries(a).forEach(([k,v])=>{if(!map[k])return;if(root.classList.contains('light'))root.style.removeProperty(map[k]);else root.style.setProperty(map[k],v);});const transparency=Math.max(0,Math.min(70,Number(a.transparency??24))),matte=Math.max(0,Math.min(100,Number(a.matte??78)));root.style.setProperty('--surface-alpha',(100-transparency*.45)+'%');root.style.setProperty('--surface-blur',(matte*.10)+'px');root.style.setProperty('--surface-matte',String(matte/100));root.style.setProperty('--surface-saturation',(100-matte*.35)+'%');const ts=$('transparencySlider'),ms=$('matteSlider');if(ts)ts.value=transparency;if(ms)ms.value=matte;if($('transparencyValue'))$('transparencyValue').textContent=transparency+'%';if($('matteValue'))$('matteValue').textContent=matte+'%';
+ const host=$('homePage');if(host){const parents={metrics:host,calendar:host.querySelector('.dashboard-main-grid'),equity:host.querySelector('.dashboard-main-grid'),overview:host.querySelector('.dashboard-main-grid'),daily:host.querySelector('.dashboard-bottom-grid'),accounts:host.querySelector('.dashboard-bottom-grid'),recent:host.querySelector('.dashboard-bottom-grid'),'account-list':host};customization.layout.forEach(id=>{const el=$('section-'+id),parent=parents[id];if(!el||!parent)return;if(id==='metrics')parent.insertBefore(el,host.querySelector('.dashboard-main-grid'));else parent.appendChild(el);});Object.keys(SECTION_NAMES).forEach(id=>{const el=$('section-'+id);if(el){el.hidden=customization.hidden.includes(id);el.classList.remove('size-compact','size-wide');const size=customization.sizes?.[id];if(size==='compact')el.classList.add('size-compact');if(size==='wide')el.classList.add('size-wide');}});}
+ renderSectionVisibility();renderLayoutProfiles();
+}
+function updateIdentityPreview(){const n=$('journalNameInput').value.trim()||'Eternal Abundance Journal',sub=$('journalSubtitleInput').value.trim();$('identityPreviewName').textContent=n;$('identityPreviewSubtitle').textContent=sub.toUpperCase();}
+function saveIdentity(){customization.name=$('journalNameInput').value.trim()||'Eternal Abundance Journal';customization.subtitle=$('journalSubtitleInput').value.trim();saveCustomization();applyCustomization();alert('Journal identity saved.');}
+function renderIdentityFields(){if($('journalNameInput')){$('journalNameInput').value=customization.name;$('journalSubtitleInput').value=customization.subtitle;updateIdentityPreview();}}
+function renderSectionVisibility(){const host=$('sectionVisibilitySettings');if(!host)return;host.innerHTML=Object.entries(SECTION_NAMES).map(([id,name])=>`<div class="layout-option"><label>${name}</label><input type="checkbox" style="width:auto" ${customization.hidden.includes(id)?'':'checked'} onchange="setSectionVisible('${id}',this.checked)"></div>`).join('');}
+function setSectionVisible(id,visible){customization.hidden=visible?customization.hidden.filter(x=>x!==id):[...new Set([...customization.hidden,id])];saveCustomization();applyCustomization();}
+function setSectionSize(id){customization.sizes=customization.sizes||{};const current=customization.sizes[id]||'normal';customization.sizes[id]=current==='normal'?'wide':current==='wide'?'compact':'normal';saveCustomization();applyCustomization();}
+function toggleDashboardEdit(){const on=!document.body.classList.contains('dashboard-editing');document.body.classList.toggle('dashboard-editing',on);Object.keys(SECTION_NAMES).forEach(id=>{const el=$('section-'+id);if(!el)return;el.classList.toggle('editing',on);let tools=el.querySelector('.section-tools');if(on&&!tools){tools=document.createElement('div');tools.className='section-tools';tools.innerHTML=`<span class="edit-hint">MOVE SECTION</span><button class="btn" type="button" onclick="moveSection('${id}',-1)">↑</button><button class="btn" type="button" onclick="moveSection('${id}',1)">↓</button><button class="btn" type="button" onclick="setSectionSize('${id}')">Size</button><button class="btn" type="button" onclick="setSectionVisible('${id}',false)">Hide</button>`;el.prepend(tools);}else if(!on&&tools)tools.remove();});const b=$('dashboardEditButton');if(b)b.textContent=on?'✓ Finish Editing':'✦ Edit Dashboard';}
+function moveSection(id,delta){const wasEditing=document.body.classList.contains('dashboard-editing'),arr=customization.layout.slice(),group=[['calendar','equity','overview'],['daily','accounts','recent']].find(g=>g.includes(id));if(!group)return;const ordered=group.filter(x=>arr.includes(x)),i=ordered.indexOf(id),j=Math.max(0,Math.min(ordered.length-1,i+delta));if(i<0||i===j)return;const a=arr.indexOf(ordered[i]),b=arr.indexOf(ordered[j]);[arr[a],arr[b]]=[arr[b],arr[a]];customization.layout=arr;saveCustomization();applyCustomization();if(wasEditing){document.body.classList.remove('dashboard-editing');Object.keys(SECTION_NAMES).forEach(key=>{const el=$('section-'+key);if(el){el.classList.remove('editing');const t=el.querySelector('.section-tools');if(t)t.remove();}});toggleDashboardEdit();}}
+function resetDashboardLayout(){customization.layout=['metrics','calendar','equity','overview','daily','accounts','recent','account-list'];customization.hidden=[];customization.sizes={};saveCustomization();applyCustomization();if(document.body.classList.contains('dashboard-editing'))toggleDashboardEdit();}
+function renderLayoutProfiles(){const el=$('layoutProfileSelect');if(!el)return;const current=el.value;el.innerHTML='<option value="">Choose a saved layout</option>'+Object.keys(customization.profiles||{}).map(n=>`<option value="${safe(n)}">${safe(n)}</option>`).join('');if(customization.profiles?.[current])el.value=current;}
+function saveLayoutProfile(){const name=$('layoutProfileName').value.trim();if(!name){alert('Enter a name for this layout.');return;}customization.profiles=customization.profiles||{};customization.profiles[name]={layout:customization.layout.slice(),hidden:customization.hidden.slice(),sizes:{...(customization.sizes||{})}};saveCustomization();renderLayoutProfiles();$('layoutProfileSelect').value=name;$('layoutProfileName').value='';alert('Layout profile saved.');}
+function applyLayoutProfile(){const name=$('layoutProfileSelect').value,p=customization.profiles?.[name];if(!p)return;customization.layout=p.layout.slice();customization.hidden=p.hidden.slice();customization.sizes={...(p.sizes||{})};saveCustomization();applyCustomization();}
+function deleteLayoutProfile(){const name=$('layoutProfileSelect').value;if(!name||!customization.profiles?.[name])return;delete customization.profiles[name];saveCustomization();renderLayoutProfiles();}
+function restoreDefaultWorkspace(){if(!confirm('Restore the default Obsidian Champagne dashboard layout and appearance?'))return;customization.name='Eternal Abundance Journal';customization.subtitle='TRADING PERFORMANCE WORKSPACE';customization.appearance={...DEFAULT_APPEARANCE};customization.layout=['metrics','calendar','equity','overview','daily','accounts','recent','account-list'];customization.hidden=[];customization.sizes={};saveCustomization();applyCustomization();renderCustomizationStudio();}
+const COLOR_LABELS={bg:'Page background',panel:'Main cards',panel2:'Secondary cards',text:'Main text',muted:'Secondary text',border:'Borders',accent:'Accent',green:'Profit text',red:'Loss text',win:'Winning day',loss:'Losing day',neutral:'No-trade day'};
+function renderColorStudio(){const host=$('colorStudioFields');if(!host)return;host.innerHTML=Object.entries(COLOR_LABELS).map(([key,label])=>`<div class="color-field"><span>${label}</span><input type="color" value="${customization.appearance[key]}" aria-label="${label}" oninput="setAppearanceColor('${key}',this.value)"><input type="text" value="${customization.appearance[key]}" aria-label="${label} HEX" onchange="setAppearanceColor('${key}',this.value)"></div>`).join('');}
+function setAppearanceColor(key,value){if(!/^#[0-9a-fA-F]{6}$/.test(value))return;customization.appearance[key]=value;if($('themePreset'))$('themePreset').value='custom';saveCustomization();applyCustomization();renderColorStudio();}
+function applyThemePreset(name){if(!PRESETS[name])return;customization.appearance={...PRESETS[name]};saveCustomization();applyCustomization();renderColorStudio();}
+function resetAppearance(){customization.appearance={...DEFAULT_APPEARANCE};saveCustomization();applyCustomization();renderColorStudio();$('themePreset').value='gold';}
+function setSurfaceSetting(key,value){if(!['transparency','matte'].includes(key))return;customization.appearance[key]=Number(value);saveCustomization();applyCustomization();}
+function renderCustomizationStudio(){renderIdentityFields();renderColorStudio();renderSectionVisibility();renderLayoutProfiles();applyCustomization();}
+function openMonthPicker(){$('monthPickerInput').value=`${month.getFullYear()}-${String(month.getMonth()+1).padStart(2,'0')}`;$('monthPickerModal').classList.add('open');}
+function closeMonthPicker(){$('monthPickerModal').classList.remove('open');}
+function applyMonthPicker(){const v=$('monthPickerInput').value;if(!/^\d{4}-\d{2}$/.test(v))return;const [y,m]=v.split('-').map(Number);month=new Date(y,m-1,1);selectedDay=null;renderCalendar();$('dayDetails').textContent='Select a date to view trades.';closeMonthPicker();}
+
 function displayModeForAccount(a){return a?(displaySettings.accounts[a.id]||displaySettings.categories[a.category]||displaySettings.overall||"dollars"):(displaySettings.overall||"dollars")}
 function formatDisplay(amount,base,mode){
  const dollars=money(amount),percentage=pct(base?amount/base*100:0);
@@ -567,6 +756,7 @@ function formatDisplay(amount,base,mode){
 }
 function saveDisplaySettings(){
  localStorage.setItem("eaj_display_settings",JSON.stringify(displaySettings));
+ renderDisplaySettings();
  renderHome();
  if(currentAccount&&account(currentAccount))renderAccount();
  if(cloudUser&&cloudReady){cloudLocalDirty=true;clearTimeout(cloudSaveTimer);setCloudStatus("Display preferences saved. Cloud sync pending…");cloudSaveTimer=setTimeout(pushCloudData,700);}
@@ -584,7 +774,7 @@ function setDisplaySetting(scope,value,id){
  saveDisplaySettings();
 }
 function renderDisplaySettings(){
- ["overallDisplaySelect","calendarDisplaySelect"].forEach(id=>{const el=$(id);if(el){el.innerHTML=DISPLAY_OPTIONS;el.value=displaySettings[id.startsWith("overall")?"overall":"calendar"]||displaySettings.overall||"dollars";}});
+ ["overallDisplaySelect","calendarDisplaySelect","calendarInlineDisplaySelect"].forEach(id=>{const el=$(id);if(el){el.innerHTML=DISPLAY_OPTIONS;el.value=displaySettings[id.startsWith("overall")?"overall":"calendar"]||displaySettings.overall||"dollars";}});
  const categoryHost=$("categoryDisplaySettings");
  if(categoryHost)categoryHost.innerHTML=DISPLAY_CATEGORIES.map((name,i)=>`<div class="field display-setting"><label for="categoryDisplay${i}">${safe(name)}</label><select id="categoryDisplay${i}" onchange="setDisplaySetting('category',this.value,'${safe(name)}')">${DISPLAY_OPTIONS}</select></div>`).join("");
  DISPLAY_CATEGORIES.forEach((name,i)=>{const el=$("categoryDisplay"+i);if(el)el.value=displaySettings.categories[name]||displaySettings.overall||"dollars";});
@@ -650,15 +840,41 @@ function renderHome(){
  const selectedId=$("accountFilter").value;
  const baseAccounts=selectedId==="all"?activeAccounts():activeAccounts().filter(a=>a.id===selectedId);
  const overallBase=baseAccounts.reduce((total,a)=>total+Number(a.balance||0),0);
+ const equity=overallBase+s.net;
  $("overallNet").textContent=formatDisplay(s.net,overallBase,displaySettings.overall||"dollars");
  $("overallNet").className="value "+(s.net>=0?"green":"red");
- $("overallWin").textContent=pct(s.winRate);
- $("overallCount").textContent=s.count;
+ $("overallWin").textContent=pct(s.winRate);$("overallCount").textContent=s.count;
  $("overallPF").textContent=typeof s.pf==="number"?s.pf.toFixed(2):s.pf;
- renderCalendar();
- renderCategories();
- renderRecent(list);
+ $("metricPnlFoot").textContent=s.net>=0?"Positive net performance":"Net recorded performance";
+ $("metricWinFoot").textContent=list.filter(t=>net(t)>0).length+" wins · "+list.filter(t=>net(t)<0).length+" losses";
+ renderCalendar();renderCategories();renderRecent(list);
+ renderDashboardOverview(list,baseAccounts,overallBase,equity,s);
+ drawDashboardEquity(list,overallBase);
+ drawDailyPerformance(list);
+ drawAccountPerformance(baseAccounts);
+ $("recentTradeCount").textContent=list.length+" recorded";
 }
+
+let dashboardEquityRange='all';
+function renderDashboardOverview(list,selectedAccounts,base,equity,s){
+ const now=new Date(),localKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,today=localKey(now),monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));const weekKey=localKey(monday);
+ const todayNet=sum(list.filter(t=>(t.exitTime||t.entryTime||'').slice(0,10)===today));
+ const weekNet=sum(list.filter(t=>(t.exitTime||t.entryTime||'').slice(0,10)>=weekKey));
+ $('overviewWinRate').textContent=Math.round(s.winRate)+'%';$('overviewWinRing').style.setProperty('--ring-value',Math.max(0,Math.min(100,s.winRate))+'%');
+ $('overviewBalance').textContent=money(base);$('overviewEquity').textContent=money(equity);
+ $('overviewToday').textContent=(todayNet>=0?'+':'')+money(todayNet);$('overviewToday').className=todayNet>=0?'positive':'negative';
+ $('overviewWeek').textContent=(weekNet>=0?'+':'')+money(weekNet);$('overviewWeek').className=weekNet>=0?'positive':'negative';
+ $('overviewPF').textContent=typeof s.pf==='number'?s.pf.toFixed(2):s.pf;$('overviewDD').textContent=pct(drawdown(list.slice().sort((a,b)=>(a.exitTime||a.entryTime||'').localeCompare(b.exitTime||b.entryTime||'')),base));
+ $('overviewAvg').textContent=money(s.count?s.net/s.count:0);$('overviewTrades').textContent=s.count;
+ $('overviewAccounts').innerHTML=selectedAccounts.length?selectedAccounts.map(a=>{const result=sum(list.filter(t=>t.accountId===a.id));return `<div class="overview-account-row" onclick="openAccount('${safe(a.id)}')"><span>${safe(a.name)}</span><strong>${money(Number(a.balance||0)+result)}</strong><b>›</b></div>`}).join(''):'<div class="small">No active accounts</div>';
+}
+function setEquityRange(range,button){dashboardEquityRange=range;document.querySelectorAll('.range-pills button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');renderHome();}
+function dashboardSeries(list,starting){const all=list.slice().sort((a,b)=>(a.exitTime||a.entryTime||'').localeCompare(b.exitTime||b.entryTime||''));let ordered=all;if(dashboardEquityRange!=='all'&&all.length){const days=dashboardEquityRange==='1m'?30:dashboardEquityRange==='3m'?90:dashboardEquityRange==='6m'?180:365;const cutoff=Date.now()-days*86400000;const cutoffDate=new Date(cutoff).toISOString().slice(0,10);const prior=all.filter(t=>(t.exitTime||t.entryTime||'').slice(0,10)<cutoffDate);starting+=sum(prior);ordered=all.filter(t=>(t.exitTime||t.entryTime||'').slice(0,10)>=cutoffDate);}let v=starting;const pts=[{date:ordered[0]?(ordered[0].exitTime||ordered[0].entryTime||'').slice(0,10):'Starting balance',value:v}];ordered.forEach(t=>{v+=net(t);pts.push({date:(t.exitTime||t.entryTime||'').slice(0,10),value:v});});return pts;}
+function drawDashboardEquity(list,starting){const c=$('dashboardEquityChart');if(!c)return;const rect=c.getBoundingClientRect();if(rect.width<20)return;const dpr=window.devicePixelRatio||1,w=rect.width,h=250;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const pts=dashboardSeries(list,starting),vals=pts.map(p=>p.value),min=Math.min(...vals,starting),max=Math.max(...vals,starting),range=max-min||1,pad={l:12,r:12,t:16,b:18};const X=i=>pad.l+i*(w-pad.l-pad.r)/Math.max(1,pts.length-1),Y=v=>h-pad.b-(v-min)/range*(h-pad.t-pad.b);x.strokeStyle='rgba(190,177,151,.16)';x.lineWidth=1;for(let i=0;i<4;i++){const yy=pad.t+i*(h-pad.t-pad.b)/3;x.beginPath();x.moveTo(pad.l,yy);x.lineTo(w-pad.r,yy);x.stroke();}const grad=x.createLinearGradient(0,pad.t,0,h-pad.b);grad.addColorStop(0,'rgba(198,164,102,.23)');grad.addColorStop(1,'rgba(198,164,102,0)');x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(i),Y(p.value)):x.moveTo(X(i),Y(p.value)));x.lineTo(X(pts.length-1),h-pad.b);x.lineTo(X(0),h-pad.b);x.closePath();x.fillStyle=grad;x.fill();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(i),Y(p.value)):x.moveTo(X(i),Y(p.value)));x.strokeStyle='#d1ad70';x.lineWidth=2.3;x.lineJoin='round';x.lineCap='round';x.stroke();if(pts.length>1){const last=pts[pts.length-1];x.beginPath();x.arc(X(pts.length-1),Y(last.value),4,0,Math.PI*2);x.fillStyle='#e3c58d';x.fill();}
+ const netValue=pts.length?pts[pts.length-1].value-starting:0;$('dashboardEquityValue').textContent=money(pts[pts.length-1]?.value||starting);$('dashboardEquityChange').textContent=(netValue>=0?'+':'')+money(netValue)+' ('+(starting?pct(netValue/starting*100):'0.00%')+')';$('dashboardEquityChange').className=netValue>=0?'positive':'negative';$('equityTradeCount').textContent=Math.max(0,pts.length-1)+' trades';$('equityStartLabel').textContent=pts[0]?.date||'Start';$('equityMiddleLabel').textContent=pts[Math.floor((pts.length-1)/2)]?.date||'No history';$('equityEndLabel').textContent=pts[pts.length-1]?.date||'Latest';}
+function drawDailyPerformance(list){const c=$('dailyPerformanceChart');if(!c)return;const rect=c.getBoundingClientRect();if(rect.width<20)return;const dpr=devicePixelRatio||1,w=rect.width,h=150;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const map={};list.forEach(t=>{const d=(t.exitTime||t.entryTime||'').slice(0,10);if(d)map[d]=(map[d]||0)+net(t)});const vals=Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0])).slice(-18);const max=Math.max(1,...vals.map(v=>Math.abs(v[1]))),zero=h-16;x.strokeStyle='rgba(190,177,151,.18)';x.beginPath();x.moveTo(0,zero);x.lineTo(w,zero);x.stroke();const slot=w/Math.max(1,vals.length),bw=Math.max(5,slot*.52);vals.forEach(([d,v],i)=>{const bh=Math.max(2,Math.abs(v)/max*(h-35));x.fillStyle=v>=0?'#c9a66c':'#a96862';x.beginPath();x.roundRect(i*slot+(slot-bw)/2,v>=0?zero-bh:zero,bw,bh,3);x.fill();});}
+function drawAccountPerformance(accountsList){const c=$('accountPerformanceChart');if(!c)return;const rect=c.getBoundingClientRect();if(rect.width<20)return;const dpr=devicePixelRatio||1,size=rect.width;c.width=size*dpr;c.height=size*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,size,size);const data=accountsList.map(a=>({name:a.name,value:Math.max(0,Number(a.balance||0)+sum(accountTrades(a.id)))}));const total=data.reduce((t,a)=>t+a.value,0)||1;const colors=['#c9a66c','#8d7652','#6f7768','#a68d67','#77776d'];let angle=-Math.PI/2;data.forEach((a,i)=>{const next=angle+a.value/total*Math.PI*2;x.beginPath();x.arc(size/2,size/2,size*.39,angle,next);x.strokeStyle=colors[i%colors.length];x.lineWidth=size*.13;x.stroke();angle=next;});x.fillStyle=getComputedStyle(document.body).getPropertyValue('--text');x.font='600 13px system-ui';x.textAlign='center';x.fillText(data.length+' accts',size/2,size/2+4);$('accountPerformanceLegend').innerHTML=data.map((a,i)=>`<div><i style="background:${colors[i%colors.length]}"></i><span>${safe(a.name)}</span><strong>${total?Math.round(a.value/total*100):0}%</strong></div>`).join('')||'<span class="small">No accounts yet</span>';}
+function showAccounts(){showHome();const el=$('section-account-list');if(el)el.scrollIntoView({behavior:'smooth'});}
 
 function renderCategories(){
  $("categories").innerHTML="";
@@ -730,7 +946,7 @@ function showArchivedAccounts(){
 }
 
 function calendarTradesForDate(key){
- return trades.filter(t=>{
+ return filtered().filter(t=>{
   const tradeDate=(t.exitTime||t.entryTime||"").slice(0,10);
   return tradeDate===key;
  });
@@ -739,6 +955,20 @@ function calendarTradesForDate(key){
 function renderCalendar(){
  const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
  $("monthLabel").textContent=month.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ const monthKey=`${y}-${String(m+1).padStart(2,"0")}`;
+ const monthTrades=filtered().filter(t=>(t.exitTime||t.entryTime||"").slice(0,7)===monthKey);
+ const monthResult=sum(monthTrades);
+ const monthAccountIds=[...new Set(monthTrades.map(t=>t.accountId).filter(Boolean))];
+ const monthBase=monthAccountIds.reduce((total,id)=>total+Number(account(id)?.balance||0),0);
+ const calendarMode=displaySettings.calendar||displaySettings.overall||"dollars";
+ const monthlyValue=$("calendarMonthlyValue");
+ monthlyValue.textContent=formatDisplay(monthResult,monthBase,calendarMode);
+ monthlyValue.className="calendar-month-value "+(monthResult>=0?"green":"red");
+ $("calendarMonthlyMeta").textContent=`${monthTrades.length} trade${monthTrades.length===1?"":"s"} · ${monthAccountIds.length} account${monthAccountIds.length===1?"":"s"}`;
+ const inlineDisplay=$("calendarInlineDisplaySelect");
+ if(inlineDisplay){if(!inlineDisplay.options.length)inlineDisplay.innerHTML=DISPLAY_OPTIONS;inlineDisplay.value=calendarMode;}
+ const settingsDisplay=$("calendarDisplaySelect");
+ if(settingsDisplay)settingsDisplay.value=calendarMode;
  const grid=$("calendar");grid.innerHTML="";
  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>{
   const el=document.createElement("div");
@@ -750,7 +980,7 @@ function renderCalendar(){
   const dayTrades=calendarTradesForDate(key);
   const result=sum(dayTrades);
   const b=document.createElement("button");b.className="day";
-  if(dayTrades.length)b.classList.add(result>=0?"profit":"loss");
+  if(dayTrades.length)b.classList.add(result>0?"profit":result<0?"loss":"break-even");
   if(selectedDay===key)b.classList.add("selected");
   const dayAccountIds=[...new Set(dayTrades.map(t=>t.accountId))];
   const dayBase=dayAccountIds.reduce((total,id)=>total+Number(account(id)?.balance||0),0);
@@ -1373,7 +1603,8 @@ function restoreArchived(id){
  alert(a.name+" has been restored to "+a.category+".");
 }
 
-function toggleMenu(){$("drawer").classList.toggle("open")}
+function toggleMenu(){const drawer=$("drawer");drawer.classList.toggle("open");document.body.classList.toggle("drawer-open",drawer.classList.contains("open"));}
+function enterDashboardEditMode(){if(!document.body.classList.contains("dashboard-editing"))toggleDashboardEdit();const drawer=$("drawer");drawer.classList.remove("open");document.body.classList.remove("drawer-open");}
 function toggleSettings(){$("settings").style.display=$("settings").style.display==="none"?"block":"none"}
 
 function setTheme(mode){localStorage.setItem("eaj_theme",mode);applyTheme()}
@@ -1383,6 +1614,7 @@ function applyTheme(){
  const light=mode==="light"||(mode==="auto"&&window.matchMedia("(prefers-color-scheme: light)").matches);
  document.body.classList.toggle("light",light);
  if($("themeSelect"))$("themeSelect").value=mode;
+ if(typeof customization!=='undefined')applyCustomization();
 }
 
 function editAccount(){
@@ -1438,15 +1670,25 @@ function refreshCloudAuthUI(){
  $("cloudStatusBadge").textContent=cloudUser?"✓ Connected":"Not connected";
  $("cloudStatusBadge").className="small "+(cloudUser?"connected":"disconnected");
 }
+function hasCustomizedWorkspace(c){
+ if(!c)return false;
+ const baseName='Eternal Abundance Journal',baseSubtitle='TRADING PERFORMANCE WORKSPACE';
+ const baseLayout=['metrics','calendar','equity','overview','daily','accounts','recent','account-list'];
+ const colors=Object.keys(DEFAULT_APPEARANCE);
+ return (c.name&&c.name!==baseName)||(c.subtitle!==undefined&&c.subtitle!==baseSubtitle)||
+  (Array.isArray(c.layout)&&JSON.stringify(c.layout)!==JSON.stringify(baseLayout))||
+  (Array.isArray(c.hidden)&&c.hidden.length>0)||(c.profiles&&Object.keys(c.profiles).length>0)||(c.sizes&&Object.keys(c.sizes).length>0)||
+  colors.some(k=>c.appearance?.[k]&&c.appearance[k]!==DEFAULT_APPEARANCE[k]);
+}
 function localHasJournalData(){
  const starterIds=["personal1","funded1","challenge1"];
- return trades.length>0 || accounts.some(a=>!starterIds.includes(a.id));
+ return trades.length>0 || accounts.some(a=>!starterIds.includes(a.id)) || hasCustomizedWorkspace(customization);
 }
 function cloudHasJournalData(payload){
  const a=Array.isArray(payload?.accounts)?payload.accounts:[];
  const t=Array.isArray(payload?.trades)?payload.trades:[];
  const starterIds=["personal1","funded1","challenge1"];
- return t.length>0 || a.some(x=>!starterIds.includes(x.id));
+ return t.length>0 || a.some(x=>!starterIds.includes(x.id)) || hasCustomizedWorkspace(payload?.customization);
 }
 function renderAfterCloudLoad(){
  currentAccount=null;currentTradeId=null;editingTradeId=null;
@@ -1457,9 +1699,11 @@ function applyCloudPayload(payload){
  if(!payload || !Array.isArray(payload.accounts) || !Array.isArray(payload.trades)) throw new Error("Cloud journal data has an unexpected format.");
  accounts=payload.accounts;trades=payload.trades;
  if(payload.displaySettings&&typeof payload.displaySettings==="object")displaySettings={overall:payload.displaySettings.overall||"dollars",calendar:payload.displaySettings.calendar||displaySettings.overall||"dollars",categories:{...(payload.displaySettings.categories||{})},accounts:{...(payload.displaySettings.accounts||{})}};
+ if(payload.customization&&typeof payload.customization==="object"){let remoteAppearance={...DEFAULT_APPEARANCE,...(payload.customization.appearance||{})};if(payload.customization.appearance?.bg==='#0b1020'&&payload.customization.appearance?.accent==='#9b8cff')remoteAppearance={...DEFAULT_APPEARANCE};customization={...customization,...payload.customization,appearance:remoteAppearance,sizes:{...(payload.customization.sizes||{})},layout:Array.isArray(payload.customization.layout)?(JSON.stringify(payload.customization.layout)===JSON.stringify(['metrics','calendar','accounts','recent'])?['metrics','calendar','equity','overview','daily','accounts','recent','account-list']:[...payload.customization.layout,...['equity','overview','daily','account-list'].filter(id=>!payload.customization.layout.includes(id))]):customization.layout};localStorage.setItem("eaj_customization",JSON.stringify(customization));}
  localStorage.setItem("eaj_display_settings",JSON.stringify(displaySettings));
  localStorage.setItem("eaj_accounts",JSON.stringify(accounts));
  localStorage.setItem("eaj_trades",JSON.stringify(trades));
+ applyCustomization();renderCustomizationStudio();
  renderAfterCloudLoad();
 }
 async function cloudSignUp(){
@@ -1502,7 +1746,7 @@ async function pushCloudData(){
    if(!overwrite){applyCloudPayload(latest.payload);cloudLastUpdated=latest.updated_at;cloudLocalDirty=false;setCloudStatus("Loaded the newer cloud version · "+new Date(latest.updated_at).toLocaleString());return;}
   }
   const now=new Date().toISOString();
-  const payload={version:1,accounts,trades,displaySettings};
+  const payload={version:1,accounts,trades,displaySettings,customization};
   const {error}=await supabaseClient.from("eaj_journals").upsert({user_id:cloudUser.id,payload,updated_at:now},{onConflict:"user_id"});
   if(error)throw error;
   cloudLastUpdated=now;cloudLocalDirty=false;setCloudStatus("Synced successfully · "+new Date(now).toLocaleString());
@@ -1575,15 +1819,15 @@ populatePickerTime();
 populateAccounts();
 renderDisplaySettings();
 applyTheme();
+applyCustomization();
+renderCustomizationStudio();
 window.matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{
  if((localStorage.getItem("eaj_theme")||"auto")==="auto")applyTheme();
 });
 updateDateTimeButtons();
 renderHome();
 
-window.addEventListener("resize",()=>{
- if(currentAccount&&account(currentAccount)){const a=account(currentAccount);drawEquity(accountTrades(currentAccount),a.balance,displayModeForAccount(a));}
-});
+window.addEventListener("resize",()=>{if(currentAccount&&account(currentAccount)){const a=account(currentAccount);drawEquity(accountTrades(currentAccount),a.balance,displayModeForAccount(a));}else if($("homePage").style.display!=="none"){const list=filtered(),sel=$("accountFilter").value,acc=sel==="all"?activeAccounts():activeAccounts().filter(a=>a.id===sel),base=acc.reduce((v,a)=>v+Number(a.balance||0),0);drawDashboardEquity(list,base);drawDailyPerformance(list);drawAccountPerformance(acc);}});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Service worker registration failed:",err)));}
 </script>
 </body>

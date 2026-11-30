@@ -1,23 +1,29 @@
-# Eternal Abundance Journal — PWA package
+ETERNAL ABUNDANCE JOURNAL — VERSION 2.0
+OBSIDIAN CHAMPAGNE GOLD EDITION
 
-## Package contents
-- `index.html` — the uploaded journal HTML, preserved as supplied
-- `manifest.json` — installable app metadata and icon declarations
-- `service-worker.js` — app-shell caching for offline launch
-- `icons/` — 192px and 512px app icons using the approved matte champagne-gold tile with black crown and infinity emblem
+WHAT'S NEW
+- Complete redesigned responsive trading dashboard with charcoal/graphite surfaces and restrained champagne-gold accents.
+- Left navigation rail on desktop and compact icon navigation on smaller screens.
+- KPI cards for Total P&L, Win Rate, Profit Factor, and Total Trades.
+- Trading calendar, overall equity curve with 1M/3M/6M/1Y/All ranges, and right-side Account Overview.
+- Performance by Day, Account Performance allocation, Recent Trades, and Accounts by Category.
+- Appearance Studio includes independent Transparency and Matte Finish sliders, editable HEX colors, and alternate presets.
+- Dashboard section visibility and move controls, saved layout profiles, journal identity customization, and month/year calendar navigation.
+- Appearance and workspace preferences remain in the existing Supabase JSONB journal payload and sync across devices.
 
-## Important
-This package is prepared for HTTPS static hosting. It is not deployed yet.
-The service worker caches only the app shell and same-origin icon/manifest assets. It does not cache Supabase authentication or database traffic.
+EXISTING FEATURES RETAINED
+- Supabase authentication and cloud sync.
+- Accounts, account categories, archive/restore, trade entry/editing, trade details, custom date/time picker, account analytics, privacy/display preferences, and monthly calendar P&L.
+- Existing localStorage keys and Supabase table structure remain compatible.
+- Existing app icons are retained.
 
-## Before installing
-1. Upload the contents of this folder to the root of an HTTPS static website.
-2. In Supabase Authentication URL Configuration, set the hosted website as the Site URL and add the hosted URL to Redirect URLs.
-3. Open the hosted website in Chrome, sign in, and verify cloud sync.
-4. In Chrome, use the browser menu and choose Install app or Add to Home screen (the exact wording can vary).
+INSTALL / DEPLOY
+1. Keep index.html, manifest.json, service-worker.js, README.txt, and the icons folder together in the website root.
+2. Upload/replace these files in the existing GitHub repository and allow GitHub Pages to redeploy.
+3. Open the site on your phone and laptop. Sign in with the same Supabase account. Existing cloud data should load as before.
+4. If an installed PWA displays the previous version, close it completely and reopen after the service worker refreshes.
 
-## Data and limitations
-- Journal records and display preferences are synced through the existing Supabase integration.
-- Screenshots are not currently saved or cloud-synced by this HTML version.
-- Cross-device sync still needs a real second-device test.
-- Offline caching provides the app shell only; Supabase sign-in and cloud sync require an internet connection.
+IMPORTANT
+- The sample values in the design concept are not real data. Dashboard totals and charts are calculated from the accounts and trades stored in your journal.
+- Supabase sign-in and cloud synchronization require an internet connection.
+- Never publish a Supabase service-role/secret key in browser code. The existing browser-safe configuration is retained.
