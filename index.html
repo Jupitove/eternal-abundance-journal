@@ -103,6 +103,8 @@ textarea{min-height:85px;resize:vertical}
 .detail-section{margin-top:18px}
 .detail-section h3{margin-bottom:9px}
 .detail-notes{background:var(--panel2);border-radius:9px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;min-height:42px}
+.screenshot-thumb{cursor:zoom-in;transition:transform .15s,border-color .15s}.screenshot-thumb:hover{border-color:var(--accent)!important;transform:scale(1.02)}
+#screenshotViewerModal{z-index:60;padding:12px;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;overflow:hidden}#screenshotViewerModal.open{display:flex}.screenshot-viewer-toolbar{width:min(100%,1200px);display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff}.screenshot-viewer-stage{width:100%;height:calc(100% - 58px);display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pan-x pan-y pinch-zoom}.screenshot-viewer-image{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform .12s;user-select:none;-webkit-user-drag:none}.screenshot-viewer-controls{display:flex;gap:8px;align-items:center}.screenshot-viewer-controls button{background:#252525;color:#fff;border:1px solid #666;border-radius:8px;padding:8px 12px}
 .detail-direction{display:inline-block;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:bold;margin-top:8px;background:var(--border)}
 
 /* Fully custom date and time picker */
@@ -542,6 +544,19 @@ body.drawer-open{overflow:hidden}
    <button class="btn primary" onclick="closeTradeDetails()">Close</button>
   </div>
  </div>
+</div>
+
+<div class="modal" id="screenshotViewerModal" role="dialog" aria-modal="true" aria-label="Trade screenshot viewer" onclick="if(event.target===this)closeScreenshotViewer()">
+ <div class="screenshot-viewer-toolbar">
+  <div class="small" id="screenshotViewerName" style="color:#fff;overflow-wrap:anywhere">Trade screenshot</div>
+  <div class="screenshot-viewer-controls">
+   <button type="button" onclick="zoomScreenshot(-0.25)" aria-label="Zoom out">−</button>
+   <button type="button" onclick="resetScreenshotZoom()">Fit</button>
+   <button type="button" onclick="zoomScreenshot(0.25)" aria-label="Zoom in">+</button>
+   <button type="button" onclick="closeScreenshotViewer()" aria-label="Close screenshot">✕</button>
+  </div>
+ </div>
+ <div class="screenshot-viewer-stage"><img id="screenshotViewerImage" class="screenshot-viewer-image" alt="Trade screenshot enlarged"></div>
 </div>
 
 <div class="modal" id="addAccountModal">
@@ -1117,7 +1132,7 @@ async function renderTradeScreenshots(trade){
  if(!items.length){host.textContent="No screenshots attached to this trade.";return;}
  for(const item of items){
   const wrap=document.createElement("div");wrap.style.cssText="display:inline-flex;flex-direction:column;gap:6px;margin:8px 10px 8px 0;vertical-align:top;max-width:220px";
-  const img=document.createElement("img");img.alt=item.name||"Trade screenshot";img.style.cssText="max-width:220px;max-height:180px;object-fit:contain;border:1px solid var(--border);border-radius:10px;background:var(--panel)";
+  const img=document.createElement("img");img.alt=item.name||"Trade screenshot";img.className="screenshot-thumb";img.style.cssText="max-width:220px;max-height:180px;object-fit:contain;border:1px solid var(--border);border-radius:10px;background:var(--panel)";
   const label=document.createElement("span");label.className="small";label.textContent=item.name||"Trade screenshot";
   let url=null;
   try{
@@ -1128,10 +1143,28 @@ async function renderTradeScreenshots(trade){
    try{const {data,error}=await supabaseClient.storage.from(SCREENSHOT_BUCKET).createSignedUrl(item.storagePath,3600);if(!error&&data?.signedUrl)url=data.signedUrl;else if(error)console.warn("Could not create screenshot link:",error.message);}
    catch(e){console.warn(e);}
   }
-  if(url){img.src=url;wrap.append(img);wrap.append(label);}else{label.textContent=(item.name||"Screenshot")+" · "+(item.status==="pending"?"Waiting for upload on original device":"Unavailable on this device");wrap.append(label);}
+  if(url){img.src=url;img.tabIndex=0;img.setAttribute("role","button");img.setAttribute("aria-label","Open screenshot: "+(item.name||"Trade screenshot"));img.addEventListener("click",()=>openScreenshotViewer(url,item.name||"Trade screenshot"));img.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openScreenshotViewer(url,item.name||"Trade screenshot");}});wrap.append(img);wrap.append(label);}else{label.textContent=(item.name||"Screenshot")+" · "+(item.status==="pending"?"Waiting for upload on original device":"Unavailable on this device");wrap.append(label);}
   host.append(wrap);
  }
 }
+let screenshotViewerScale=1;
+function openScreenshotViewer(url,name){
+ const modal=$("screenshotViewerModal"),img=$("screenshotViewerImage");
+ if(!url)return;
+ screenshotViewerScale=1;img.src=url;img.style.transform="scale(1)";
+ $("screenshotViewerName").textContent=name||"Trade screenshot";
+ modal.classList.add("open");
+}
+function zoomScreenshot(delta){
+ screenshotViewerScale=Math.max(0.5,Math.min(4,screenshotViewerScale+delta));
+ $("screenshotViewerImage").style.transform="scale("+screenshotViewerScale+")";
+}
+function resetScreenshotZoom(){screenshotViewerScale=1;$("screenshotViewerImage").style.transform="scale(1)";}
+function closeScreenshotViewer(){
+ $("screenshotViewerModal").classList.remove("open");
+ $("screenshotViewerImage").removeAttribute("src");resetScreenshotZoom();
+}
+
 function renderExistingScreenshotNames(trade){
  const host=$("existingScreenshotList");if(!host)return;
  const list=trade?.screenshots||[];
@@ -1740,7 +1773,8 @@ function saveAccountEdit(){
 
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){
-  if($("dateTimePickerModal").classList.contains("open"))cancelDateTimePicker();
+  if($("screenshotViewerModal").classList.contains("open"))closeScreenshotViewer();
+  else if($("dateTimePickerModal").classList.contains("open"))cancelDateTimePicker();
   else if($("tradeModal").classList.contains("open"))closeTrade();
   else if($("tradeDetailsModal").classList.contains("open"))closeTradeDetails();
  }
