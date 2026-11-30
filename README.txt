@@ -16,6 +16,7 @@ EXISTING FEATURES RETAINED
 - Accounts, account categories, archive/restore, trade entry/editing, trade details, custom date/time picker, account analytics, privacy/display preferences, and monthly calendar P&L.
 - Existing localStorage keys and Supabase table structure remain compatible.
 - Existing app icons are retained.
+- Trade screenshots now save to local IndexedDB, upload to the private Supabase Storage bucket `eaj-trade-screenshots` when signed in and online, and appear in Trade Details through temporary signed links. Screenshot paths are stored in the trade record; image binaries are not stored in the JSONB journal row.
 
 INSTALL / DEPLOY
 1. Keep index.html, manifest.json, service-worker.js, README.txt, and the icons folder together in the website root.
@@ -25,5 +26,6 @@ INSTALL / DEPLOY
 
 IMPORTANT
 - The sample values in the design concept are not real data. Dashboard totals and charts are calculated from the accounts and trades stored in your journal.
-- Supabase sign-in and cloud synchronization require an internet connection.
+- Supabase sign-in, cloud synchronization, and screenshot uploads require an internet connection. Screenshot selections are retained locally while offline and can upload when the same device reconnects.
+- Screenshot upload expects the private `eaj-trade-screenshots` bucket and an authenticated Storage policy that allows each user to write/read objects inside a folder named with their own auth user ID. If that policy is not already in place, the app will report an upload error and keep the local screenshot copy; do not make the bucket public.
 - Never publish a Supabase service-role/secret key in browser code. The existing browser-safe configuration is retained.

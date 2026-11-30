@@ -535,7 +535,7 @@ body.drawer-open{overflow:hidden}
   <div class="detail-section"><h3>Trade Notes</h3><div class="detail-notes" id="detailNotes">No notes entered.</div></div>
   <div class="detail-section">
    <h3>Screenshots</h3>
-   <div class="detail-notes small" id="detailScreenshots">Screenshot storage has not been connected yet. Screenshots selected during trade entry are not currently saved.</div>
+   <div class="detail-notes small" id="detailScreenshots">No screenshots attached to this trade.</div>
   </div>
   <div class="form-actions">
    <button class="btn" onclick="startEditTrade()">✎ Edit Trade</button>
@@ -605,7 +605,7 @@ body.drawer-open{overflow:hidden}
     <div class="field full panel"><div class="small">Calculated Net P&L</div><strong id="netPreview">$0.00</strong></div>
     <div class="field full"><label>Strategy</label><input id="strategy" placeholder="Your strategy"></div>
     <div class="field full"><label>Trade Notes</label><textarea id="notes" placeholder="Entry reasoning, execution, lessons..."></textarea></div>
-    <div class="field full"><label>Screenshots</label><input id="screenshots" type="file" accept="image/*" multiple><div class="small">Screenshot storage will be connected in a later database update.</div></div>
+    <div class="field full"><label>Screenshots</label><input id="screenshots" type="file" accept="image/*" multiple><div class="small" id="screenshotHelp">Attach chart screenshots. They are saved on this device and uploaded to your private cloud storage when you are signed in and online.</div><div class="small" id="existingScreenshotList"></div></div>
    </div>
    <div class="form-actions">
     <button class="btn" type="button" onclick="closeTrade()">Cancel</button>
@@ -1056,6 +1056,88 @@ function displayDate(value){
  });
 }
 
+// Trade screenshot storage: local IndexedDB cache plus private Supabase Storage.
+const SCREENSHOT_DB_NAME="eaj_screenshot_store";
+const SCREENSHOT_STORE_NAME="trade_screenshots";
+const SCREENSHOT_BUCKET="eaj-trade-screenshots";
+function openScreenshotDB(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error("This browser does not support local screenshot storage."));return;}
+  const req=indexedDB.open(SCREENSHOT_DB_NAME,1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(SCREENSHOT_STORE_NAME))db.createObjectStore(SCREENSHOT_STORE_NAME,{keyPath:"id"});};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("Could not open screenshot storage."));
+ });
+}
+async function putScreenshotLocal(record){
+ const db=await openScreenshotDB();
+ return new Promise((resolve,reject)=>{const tx=db.transaction(SCREENSHOT_STORE_NAME,"readwrite");tx.objectStore(SCREENSHOT_STORE_NAME).put(record);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not save screenshot on this device."));};});
+}
+async function getScreenshotLocal(id){
+ const db=await openScreenshotDB();
+ return new Promise((resolve,reject)=>{const tx=db.transaction(SCREENSHOT_STORE_NAME,"readonly"),req=tx.objectStore(SCREENSHOT_STORE_NAME).get(id);req.onsuccess=()=>{const value=req.result||null;db.close();resolve(value);};req.onerror=()=>{db.close();reject(req.error);};});
+}
+function makeId(){return window.crypto?.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function fileExtension(file){const ext=(file.name.split('.').pop()||'').toLowerCase();return /^[a-z0-9]{2,5}$/.test(ext)?ext:(file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg');}
+async function saveSelectedScreenshots(tradeId,existing){
+ const files=Array.from($("screenshots").files||[]).filter(f=>f.type.startsWith("image/"));
+ const attachments=[...(existing||[])];
+ for(const file of files){
+  const id=makeId();
+  const item={id,name:file.name,mimeType:file.type||"image/jpeg",size:file.size,status:"pending",storagePath:null};
+  await putScreenshotLocal({id,tradeId,blob:file,name:file.name,mimeType:item.mimeType,createdAt:new Date().toISOString()});
+  attachments.push(item);
+ }
+ return attachments;
+}
+async function uploadOneScreenshot(trade,attachment){
+ if(!supabaseClient||!cloudUser||!cloudReady||attachment.status==="uploaded")return false;
+ const local=await getScreenshotLocal(attachment.id);
+ if(!local?.blob)return false;
+ const path=`${cloudUser.id}/${trade.id}/${attachment.id}.${fileExtension({name:attachment.name||local.name,type:attachment.mimeType||local.mimeType})}`;
+ const {error}=await supabaseClient.storage.from(SCREENSHOT_BUCKET).upload(path,local.blob,{contentType:attachment.mimeType||local.mimeType||"image/jpeg",upsert:true});
+ if(error)throw error;
+ attachment.storagePath=path;attachment.status="uploaded";attachment.uploadedAt=new Date().toISOString();
+ return true;
+}
+async function syncPendingScreenshots(){
+ if(!supabaseClient||!cloudUser||!cloudReady)return;
+ let changed=false;
+ for(const trade of trades){
+  for(const attachment of (trade.screenshots||[])){
+   if(attachment.status==="uploaded"&&attachment.storagePath)continue;
+   try{if(await uploadOneScreenshot(trade,attachment))changed=true;}
+   catch(error){console.warn("Screenshot upload pending:",error.message||error);setCloudStatus("Screenshot upload pending: "+(error.message||"Check private Storage bucket access")+". The local copy is retained on this device.");}
+  }
+ }
+ if(changed){try{save();}catch(e){setCloudStatus("Screenshots uploaded, but journal metadata could not be saved locally: "+e.message);}}
+}
+async function renderTradeScreenshots(trade){
+ const host=$("detailScreenshots");host.replaceChildren();
+ const items=trade.screenshots||[];
+ if(!items.length){host.textContent="No screenshots attached to this trade.";return;}
+ for(const item of items){
+  const wrap=document.createElement("div");wrap.style.cssText="display:inline-flex;flex-direction:column;gap:6px;margin:8px 10px 8px 0;vertical-align:top;max-width:220px";
+  const img=document.createElement("img");img.alt=item.name||"Trade screenshot";img.style.cssText="max-width:220px;max-height:180px;object-fit:contain;border:1px solid var(--border);border-radius:10px;background:var(--panel)";
+  const label=document.createElement("span");label.className="small";label.textContent=item.name||"Trade screenshot";
+  let url=null;
+  try{
+   const local=await getScreenshotLocal(item.id);
+   if(local?.blob)url=URL.createObjectURL(local.blob);
+  }catch(e){}
+  if(!url&&item.storagePath&&supabaseClient&&cloudUser){
+   try{const {data,error}=await supabaseClient.storage.from(SCREENSHOT_BUCKET).createSignedUrl(item.storagePath,3600);if(!error&&data?.signedUrl)url=data.signedUrl;else if(error)console.warn("Could not create screenshot link:",error.message);}
+   catch(e){console.warn(e);}
+  }
+  if(url){img.src=url;wrap.append(img);wrap.append(label);}else{label.textContent=(item.name||"Screenshot")+" · "+(item.status==="pending"?"Waiting for upload on original device":"Unavailable on this device");wrap.append(label);}
+  host.append(wrap);
+ }
+}
+function renderExistingScreenshotNames(trade){
+ const host=$("existingScreenshotList");if(!host)return;
+ const list=trade?.screenshots||[];
+ host.textContent=list.length?list.length+" existing screenshot(s) attached. New selections will be added when you save.":"";
+}
+
 function openTradeDetails(encodedId){
  let id;
  try{id=decodeURIComponent(encodedId)}catch(e){id=encodedId}
@@ -1086,6 +1168,7 @@ function openTradeDetails(encodedId){
  setDetail("detailBalance",a?formatDisplay(a.balance,a.balance,detailMode):"Account unavailable");
  setDetail("detailStrategy",t.strategy||"No strategy entered.");
  setDetail("detailNotes",t.notes||"No notes entered.");
+ renderTradeScreenshots(t);
  $("tradeDetailsModal").classList.add("open");
 }
 
@@ -1297,6 +1380,7 @@ function startEditTrade(){
  $("rMultiple").value=t.rMultiple??"";
  $("strategy").value=t.strategy||"";
  $("notes").value=t.notes||"";
+ $("screenshots").value="";renderExistingScreenshotNames(t);
 
  $("tradeModalTitle").textContent="Edit Trade";
  $("tradeSubmitButton").textContent="Save Changes";
@@ -1412,6 +1496,7 @@ function openTrade(){
  editingTradeId=null;
  currentTradeId=null;
  $("tradeForm").reset();
+ renderExistingScreenshotNames(null);
  $("tradeModalTitle").textContent="Add New Trade";
  $("tradeSubmitButton").textContent="Save Trade";
  populateAccounts();
@@ -1462,7 +1547,7 @@ function calculateNet(){
  $("netPreview").className=value>=0?"green":"red";
 }
 
-$("tradeForm").addEventListener("submit",e=>{
+$("tradeForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
  if(!$("entryTime").value){
@@ -1475,7 +1560,14 @@ $("tradeForm").addEventListener("submit",e=>{
  const swap=Number($("swap").value)||0;
  const other=Number($("otherFees").value)||0;
 
+ let existingScreenshots=[];
+ if(editingTradeId!==null){const old=trades.find(t=>String(t.id)===String(editingTradeId));existingScreenshots=old?.screenshots||[];}
+ const targetTradeId=editingTradeId!==null?String(editingTradeId):Date.now().toString();
+ let screenshotAttachments;
+ try{screenshotAttachments=await saveSelectedScreenshots(targetTradeId,existingScreenshots);}
+ catch(err){alert("The screenshot could not be saved on this device: "+(err.message||"Storage error")+". Your trade has not been changed.");return;}
  const updatedFields={
+  screenshots:screenshotAttachments,
   accountId:$("tradeAccount").value,
   symbol:$("symbol").value.trim().toUpperCase(),
   direction:$("direction").value,
@@ -1526,11 +1618,12 @@ $("tradeForm").addEventListener("submit",e=>{
   }
 
   alert("Trade updated successfully. Your statistics have been recalculated.");
+  if(cloudUser&&cloudReady)syncPendingScreenshots();
   return;
  }
 
  const trade={
-  id:Date.now().toString(),
+  id:targetTradeId,
   ...updatedFields
  };
 
@@ -1550,7 +1643,8 @@ $("tradeForm").addEventListener("submit",e=>{
  if(currentAccount)renderAccount();
  else renderHome();
 
- alert("Trade saved successfully on this device.");
+ alert("Trade saved successfully on this device."+(screenshotAttachments.length?" Screenshot(s) saved locally; cloud upload will run when signed in and online.":""));
+ if(cloudUser&&cloudReady)syncPendingScreenshots();
 });
 
 function openAddAccount(){
@@ -1778,6 +1872,7 @@ async function syncCloudJournal(manual=false){
    cloudReady=true;cloudLocalDirty=true;cloudBusy=false;await pushCloudData();return;
   }
   cloudReady=true;
+  syncPendingScreenshots();
  }catch(error){cloudReady=false;setCloudStatus("Sync error: "+(error.message||"Unknown error"));alert("Cloud sync could not finish: "+(error.message||"Unknown error"));}
  finally{cloudBusy=false;}
 }
@@ -1810,7 +1905,7 @@ if(supabaseClient){
   else if(session&&event==="SIGNED_IN"){cloudUser=session.user;refreshCloudAuthUI();setTimeout(()=>{if(!cloudReady)syncCloudJournal();},0);}
  });
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkCloudOnReturn();});
- window.addEventListener("online",()=>{if(cloudUser)checkCloudOnReturn();});
+ window.addEventListener("online",()=>{if(cloudUser){checkCloudOnReturn();if(cloudReady)syncPendingScreenshots();}});
 }else{
  setCloudStatus("Supabase client could not load. Check your connection and reload.");
 }
