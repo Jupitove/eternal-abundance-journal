@@ -285,6 +285,95 @@ body.drawer-open{overflow:hidden}
 @media(max-width:900px){header,main{margin-left:0!important}}
 @media(max-width:430px){header,main{margin-left:0!important;padding-left:12px!important}}
 
+
+
+/* EAJ THEME CONSISTENCY FIX — preserve the two built-in palettes and all saved customization data. */
+body.light{
+ color-scheme:light;
+ --gold:var(--accent);
+ --gold-soft:var(--accent);
+ --surface-alpha:100%;
+ --surface-blur:0px;
+ --surface-matte:1;
+ --surface-saturation:100%;
+}
+body:not(.light){color-scheme:dark;}
+/* The drawer scrim stays translucent; the drawer itself uses the active theme surfaces. */
+body.light .drawer{background:rgba(25,30,38,.30)}
+body.light .drawer-content,
+body.light .drawer-content .toolbar{
+ background:var(--panel);color:var(--text);border-color:var(--border);box-shadow:var(--shadow)
+}
+body.light .drawer-content>button,
+body.light .btn{
+ background:var(--panel2);border-color:var(--border);color:var(--text)
+}
+body.light .drawer-content .btn.primary,
+body.light .btn.primary{
+ background:var(--accent);border-color:var(--accent);color:#fff
+}
+body.light .btn.danger{
+ background:color-mix(in srgb,var(--red) 13%,var(--panel));
+ border-color:color-mix(in srgb,var(--red) 42%,var(--border));color:var(--red)
+}
+body.light select,
+body.light input,
+body.light textarea,
+body.light .date-display,
+body.light .color-field input[type=text]{
+ background:var(--input);color:var(--text);border-color:var(--border);color-scheme:light
+}
+body.light option{background:var(--panel);color:var(--text)}
+body.light .modal{background:rgba(25,30,38,.34)}
+body.light .modal-box,
+body.light .date-picker-box{
+ background:var(--panel);color:var(--text);border-color:var(--border);box-shadow:var(--shadow)
+}
+body.light .calendar-month-summary,
+body.light .calendar-panel .day,
+body.light .range-pills,
+body.light .section-tools,
+body.light .studio-card,
+body.light .identity-preview,
+body.light .layout-option,
+body.light .detail-hero,
+body.light .detail-item,
+body.light .detail-notes,
+body.light .stat,
+body.light .empty-state,
+body.light .trade-account-group,
+body.light .account-card,
+body.light .overview-mini-grid>div,
+body.light .chart,
+body.light .surface-controls{
+ background:var(--panel2);color:var(--text);border-color:var(--border)
+}
+body.light .day.profit{background:var(--calendar-win);border-color:color-mix(in srgb,var(--green) 35%,var(--border))}
+body.light .day.loss{background:var(--calendar-loss);border-color:color-mix(in srgb,var(--red) 35%,var(--border))}
+body.light .day.selected{outline-color:var(--accent)}
+body.light .overview-ring:before{background:var(--panel);border-color:var(--border)}
+body.light .overview-subhead,
+body.light .overview-account-row b,
+body.light .account-panel-link,
+body.light .surface-slider-row strong{color:var(--gold)}
+body.light .overview-account-row,
+body.light .overview-metrics>div{border-color:var(--border)}
+body.light .range-pills button{color:var(--muted)}
+body.light .range-pills button.active{background:var(--accent);color:#fff}
+body.light .section-tools .btn{background:var(--panel);color:var(--text)}
+body.light #screenshotViewerModal{background:rgba(244,246,250,.97)}
+body.light .screenshot-viewer-toolbar{color:var(--text)}
+body.light #screenshotViewerName{color:var(--text)!important}
+body.light .screenshot-viewer-controls button{background:var(--panel2);color:var(--text);border-color:var(--border)}
+body.light .screenshot-viewer-stage{background:transparent}
+body.light .sidebar-nav button{color:var(--text)}
+body.light .sidebar-nav button.selected,
+body.light .sidebar-nav button:hover{background:var(--panel2);border-color:var(--border);color:var(--text)}
+body.light .metric-icon{color:var(--gold);background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-color:var(--border)}
+body.light .positive{color:var(--green)!important}
+body.light .negative{color:var(--red)!important}
+body.light .studio-card{color:var(--text)}
+
 </style>
 </head>
 <body>
@@ -540,6 +629,7 @@ body.drawer-open{overflow:hidden}
    <div class="detail-notes small" id="detailScreenshots">No screenshots attached to this trade.</div>
   </div>
   <div class="form-actions">
+   <button class="btn danger" onclick="deleteCurrentTrade()">Delete Trade</button>
    <button class="btn" onclick="startEditTrade()">✎ Edit Trade</button>
    <button class="btn primary" onclick="closeTradeDetails()">Close</button>
   </div>
@@ -1091,6 +1181,10 @@ async function getScreenshotLocal(id){
  const db=await openScreenshotDB();
  return new Promise((resolve,reject)=>{const tx=db.transaction(SCREENSHOT_STORE_NAME,"readonly"),req=tx.objectStore(SCREENSHOT_STORE_NAME).get(id);req.onsuccess=()=>{const value=req.result||null;db.close();resolve(value);};req.onerror=()=>{db.close();reject(req.error);};});
 }
+async function deleteScreenshotLocal(id){
+ const db=await openScreenshotDB();
+ return new Promise((resolve,reject)=>{const tx=db.transaction(SCREENSHOT_STORE_NAME,"readwrite");tx.objectStore(SCREENSHOT_STORE_NAME).delete(id);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not remove local screenshot."));};});
+}
 function makeId(){return window.crypto?.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);}
 function fileExtension(file){const ext=(file.name.split('.').pop()||'').toLowerCase();return /^[a-z0-9]{2,5}$/.test(ext)?ext:(file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg');}
 async function saveSelectedScreenshots(tradeId,existing){
@@ -1420,6 +1514,36 @@ function startEditTrade(){
  $("tradeDetailsModal").classList.remove("open");
  $("tradeModal").classList.add("open");
  calculateNet();
+}
+
+async function deleteCurrentTrade(){
+ const id=currentTradeId;
+ const trade=trades.find(item=>String(item.id)===String(id));
+ if(!trade){alert("This trade could not be found.");return;}
+ const label=[trade.symbol||"Trade",trade.direction||"",trade.entryTime?displayDate(trade.entryTime):""].filter(Boolean).join(" · ");
+ if(!confirm("Permanently delete this trade?\n\n"+label+"\n\nIts screenshots will also be removed where storage permissions allow. This cannot be undone."))return;
+ const attachments=Array.isArray(trade.screenshots)?trade.screenshots:[];
+ const storagePaths=attachments.map(item=>item.storagePath).filter(Boolean);
+ let cloudScreenshotWarning=false;
+ const index=trades.findIndex(item=>String(item.id)===String(id));
+ if(index<0)return;
+ const removed=trades.splice(index,1)[0];
+ try{save();}
+ catch(error){trades.splice(index,0,removed);alert("The trade could not be deleted because local storage could not be updated. Your trade has been restored.");return;}
+ for(const item of attachments){
+  if(!item.id)continue;
+  try{await deleteScreenshotLocal(item.id);}catch(error){console.warn("Could not remove local screenshot:",error.message||error);}
+ }
+ if(storagePaths.length&&supabaseClient&&cloudUser){
+  try{const {error}=await supabaseClient.storage.from(SCREENSHOT_BUCKET).remove(storagePaths);if(error)throw error;}
+  catch(error){cloudScreenshotWarning=true;console.warn("Trade deleted, but one or more cloud screenshots could not be removed:",error.message||error);}
+ }
+ $("tradeDetailsModal").classList.remove("open");
+ currentTradeId=null;
+ if(currentAccount&&account(currentAccount))renderAccount();
+ else renderHome();
+ if(cloudUser&&cloudReady){clearTimeout(cloudSaveTimer);await pushCloudData();}
+ alert("Trade deleted. Your journal statistics have been recalculated."+(cloudScreenshotWarning?"\n\nThe trade was removed, but Supabase could not delete one or more screenshot files. Those files may remain in storage until cleaned up.":""));
 }
 
 function closeTradeDetails(){
