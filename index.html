@@ -487,6 +487,12 @@ body.light .studio-card{color:var(--text)}
    <div class="small">Illustrates starting balance and recorded trade results in date order.</div>
   </section>
 
+  <section class="section panel" id="accountNotesPanel">
+   <div class="toolbar"><div><h2>Account Notes</h2><div class="small">Private notes for this account, separate from individual trade notes.</div></div><button type="button" class="btn primary" onclick="saveAccountNotes()">Save Notes</button></div>
+   <textarea id="accountNotes" aria-label="Account notes" placeholder="Record account goals, trading rules, observations, payout requirements, and reminders..."></textarea>
+   <div class="small" id="accountNotesStatus" aria-live="polite" style="margin-top:7px">Notes are saved with this account.</div>
+  </section>
+
   <section class="section panel">
    <h2>Monthly Performance</h2>
    <div id="monthlyStats" class="small muted">No monthly data yet.</div>
@@ -1581,6 +1587,11 @@ function renderAccount(){
  const showAccountValue=value=>formatDisplay(value,accountBase,accountMode);
  $("accountTitle").textContent=a.name;
  $("accountSubtitle").textContent=a.category+(a.archived?" · Archived account":"");
+ $("accountNotes").value=a.notes||"";
+ $("accountNotesStatus").textContent="Notes are saved with this account.";
+ $("accountNotes").readOnly=!!a.archived;
+ $("accountNotes").placeholder=a.archived?"Archived account notes are read-only.":"Record account goals, trading rules, observations, payout requirements, and reminders...";
+ $("accountNotesPanel").querySelector("button").style.display=a.archived?"none":"inline-block";
  $("editAccountButton").style.display=a.archived?"none":"inline-block";
  $("archiveAccountButton").style.display=a.archived?"none":"inline-block";
  $("restoreAccountButton").style.display=a.archived?"inline-block":"none";
@@ -1601,6 +1612,16 @@ function renderAccount(){
  $("accountTrades").innerHTML=list.length?[...list].reverse().map(t=>tradeRow(t)+`<div class="small" style="padding:0 10px 10px">Entry: ${safe(t.entryTime)} · Exit: ${safe(t.exitTime||"Not entered")} · Risk: ${t.risk||0}% · R: ${t.rMultiple||0}R</div><div class="small" style="padding:0 10px 10px">Strategy: ${safe(t.strategy)} · ${safe(t.notes)}</div>`).join(""):"No trades recorded yet.";
  renderBreakdowns(list,a.balance,accountMode);
  drawEquity(list,a.balance,accountMode);
+}
+
+function saveAccountNotes(){
+ const a=account(currentAccount);
+ if(!a||a.archived)return;
+ const previous=a.notes||"";
+ a.notes=$("accountNotes").value;
+ try{save();}
+ catch(error){a.notes=previous;$("accountNotes").value=previous;alert("Unable to save account notes. Device storage may be full.");return;}
+ $("accountNotesStatus").textContent="Saved just now.";
 }
 
 function drawdown(list,starting){
